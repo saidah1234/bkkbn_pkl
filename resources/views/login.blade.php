@@ -28,17 +28,21 @@
             box-shadow: 0 0 0 0.2rem rgba(255, 192, 203, 0.35);
         }
         .btn-pastel {
-            border-radius: 10px;
-            padding: 0.6rem 1rem;
-            font-weight: 600;
-            color: #1f3a52;
-            background: linear-gradient(90deg, #ffc2d4 0%, #a8e6f0 100%);
-            border: none;
-        }
-        .btn-pastel:hover {
-            color: #162b3d;
-            background: linear-gradient(90deg, #ffb0c8 0%, #92dce8 100%);
-        }
+    border-radius: 10px;
+    padding: 0.6rem 1rem;
+    font-weight: 600;
+    color: #ffffff;
+    background: linear-gradient(135deg, #315b91 0%, #24466f 100%);
+    border: none;
+    transition: 0.3s ease;
+}
+
+.btn-pastel:hover {
+    color: #ffffff;
+    background: linear-gradient(135deg, #24466f 0%, #193858 100%);
+    box-shadow: 0 4px 12px rgba(36, 70, 111, 0.25);
+}
+        
         .forgot-link {
             color: #d96b94;
         }
@@ -94,6 +98,14 @@
                     </div>
 
                     <button type="submit" class="btn btn-pastel w-100">Login</button>
+
+                    <p class="text-center small mt-3 mb-0">
+                        Belum punya akun?
+                        <a href="{{ route('register') }}"
+                        class="text-decoration-none fw-medium forgot-link">
+                            Register di sini
+                        </a>
+                    </p>
                 </form>
             </div>
         </div>

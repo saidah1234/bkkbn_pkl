@@ -6,11 +6,14 @@ use App\Models\Pendaftaran;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 
 class BkkbnPortalController extends Controller
 {
+    // =========================
+    // LOGIN
+    // =========================
+
     public function showLogin()
     {
         if (Auth::check()) {
@@ -70,11 +73,67 @@ class BkkbnPortalController extends Controller
     protected function redirectByRole(User $user)
     {
         if ($user->role === 'admin') {
-            return redirect()->route('halaman.tengah')->with('status', 'Login berhasil sebagai Admin.');
+            return redirect()->route('halaman.tengah')
+                ->with('status', 'Login berhasil sebagai Admin.');
         }
 
-        return redirect()->route('halaman.tengah')->with('status', 'Login berhasil sebagai User.');
+        return redirect()->route('halaman.tengah')
+            ->with('status', 'Login berhasil sebagai User.');
     }
+
+    // =========================
+    // REGISTER
+    // =========================
+
+    public function showRegister()
+    {
+        if (Auth::check()) {
+            return $this->redirectByRole(Auth::user());
+        }
+
+        return view('register');
+    }
+
+    public function register(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'username' => 'required|string|max:50|unique:users,username',
+            'email' => 'required|email|unique:users,email',
+
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/[A-Z]/',
+                'regex:/[a-z]/',
+                'regex:/[0-9]/',
+                'regex:/[^A-Za-z0-9]/',
+                'confirmed',
+            ],
+        ], [
+            'username.unique' => 'Username sudah digunakan.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.regex' => 'Password harus mengandung huruf kapital, huruf kecil, angka, dan karakter khusus.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ]);
+
+        User::create([
+            'name' => $request->name,
+            'username' => $request->username,
+            'email' => $request->email,
+            'password' => $request->password,
+            'role' => 'user',
+        ]);
+
+        return redirect()->route('login')
+            ->with('status', 'Registrasi berhasil. Silakan login.');
+    }
+
+    // =========================
+    // FORGOT PASSWORD
+    // =========================
 
     public function showForgot()
     {
@@ -85,19 +144,37 @@ class BkkbnPortalController extends Controller
     {
         $request->validate([
             'username' => 'required|string|exists:users,username',
-            'password' => 'required|string|min:6|confirmed',
+
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/[A-Z]/',
+                'regex:/[a-z]/',
+                'regex:/[0-9]/',
+                'regex:/[^A-Za-z0-9]/',
+                'confirmed',
+            ],
         ], [
             'username.exists' => 'Username tidak dapat ditemukan.',
+            'password.min' => 'Password minimal harus 8 karakter.',
+            'password.regex' => 'Password harus mengandung huruf kapital, huruf kecil, angka, dan karakter khusus.',
             'password.confirmed' => 'Konfirmasi password tidak sama.',
         ]);
 
         $user = User::where('username', $request->username)->firstOrFail();
+
         $user->update([
-            'password' => Hash::make($request->password),
+            'password' => $request->password,
         ]);
 
-        return redirect()->route('login')->with('status', 'Password berhasil diperbarui. Silakan login.');
+        return redirect()->route('login')
+            ->with('status', 'Password berhasil diperbarui. Silakan login.');
     }
+
+    // =========================
+    // DASHBOARD
+    // =========================
 
     public function tengah()
     {
@@ -109,6 +186,10 @@ class BkkbnPortalController extends Controller
 
         return view('tengah', compact('user', 'items'));
     }
+
+    // =========================
+    // PENDAFTARAN LAYANAN
+    // =========================
 
     public function storePendaftaran(Request $request)
     {
@@ -135,6 +216,10 @@ class BkkbnPortalController extends Controller
         return back()->with('status', 'Data pendaftaran PK/layanan berhasil disimpan.');
     }
 
+    // =========================
+    // UPDATE STATUS
+    // =========================
+
     public function updateStatus(Request $request, Pendaftaran $pendaftaran)
     {
         if (Auth::user()->role !== 'admin') {
@@ -152,14 +237,23 @@ class BkkbnPortalController extends Controller
         return back()->with('status', 'Status pengajuan diperbarui.');
     }
 
+    // =========================
+    // LOGOUT
+    // =========================
+
     public function keluar(Request $request)
     {
         Auth::logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect()->route('halaman.akhir');
     }
+
+    // =========================
+    // HALAMAN AKHIR
+    // =========================
 
     public function akhir()
     {
