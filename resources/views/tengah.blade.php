@@ -56,6 +56,7 @@
         .table-pastel th {
             background-color: #eef8fc;
             color: #2c4763;
+            white-space: nowrap;
         }
     </style>
 </head>
@@ -209,12 +210,89 @@
                         : 'Riwayat Pendaftaran Anda' }}
                 </h5>
 
+                {{-- Filter dan Pengurutan Khusus Admin --}}
+                @if ($user->role === 'admin')
+                    <form action="{{ route('halaman.tengah') }}" method="GET" class="mb-4">
+                        <div class="row g-3 align-items-end">
+
+                            {{-- Filter Status --}}
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">
+                                    Filter Status
+                                </label>
+
+                                <select name="status" class="form-select">
+                                    <option value="">Semua Status</option>
+                                    <option value="Menunggu" @selected(request('status') === 'Menunggu')>
+                                        Menunggu
+                                    </option>
+                                    <option value="Disetujui" @selected(request('status') === 'Disetujui')>
+                                        Disetujui
+                                    </option>
+                                    <option value="Ditolak" @selected(request('status') === 'Ditolak')>
+                                        Ditolak
+                                    </option>
+                                </select>
+                            </div>
+
+                            {{-- Filter Program --}}
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">
+                                    Filter Program
+                                </label>
+
+                                <select name="program" class="form-select">
+                                    <option value="">Semua Program</option>
+                                    <option value="Pendataan Keluarga (PK)" @selected(request('program') === 'Pendataan Keluarga (PK)')>
+                                        Pendataan Keluarga (PK)
+                                    </option>
+                                    <option value="Layanan KB" @selected(request('program') === 'Layanan KB')>
+                                        Layanan KB
+                                    </option>
+                                    <option value="Bina Keluarga Balita (BKB)" @selected(request('program') === 'Bina Keluarga Balita (BKB)')>
+                                        Bina Keluarga Balita (BKB)
+                                    </option>
+                                </select>
+                            </div>
+
+                            {{-- Urut Nama --}}
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">
+                                    Urutkan Nama
+                                </label>
+
+                                <select name="sort_nama" class="form-select">
+                                    <option value="asc" @selected(request('sort_nama', 'asc') === 'asc')>
+                                        A - Z
+                                    </option>
+                                    <option value="desc" @selected(request('sort_nama') === 'desc')>
+                                        Z - A
+                                    </option>
+                                </select>
+                            </div>
+
+                            {{-- Tombol --}}
+                            <div class="col-md-3 d-flex gap-2">
+                                <button type="submit" class="btn btn-pastel w-100">
+                                    Terapkan
+                                </button>
+
+                                <a href="{{ route('halaman.tengah') }}" class="btn btn-outline-secondary w-100">
+                                    Reset
+                                </a>
+                            </div>
+
+                        </div>
+                    </form>
+                @endif
+
                 <div class="table-responsive">
 
                     <table class="table table-hover table-bordered align-middle mb-0 table-pastel">
 
                         <thead>
                             <tr>
+                                <th>Tanggal Pendaftaran</th>
                                 <th>NIK</th>
                                 <th>Kepala Keluarga</th>
                                 <th>Program</th>
@@ -240,6 +318,12 @@
                                 @endphp
 
                                 <tr>
+                                    <td class="text-nowrap">
+                                        {{ $item->created_at
+                                            ? $item->created_at->format('d-m-Y H:i')
+                                            : '-' }}
+                                    </td>
+
                                     <td>{{ $item->nik }}</td>
 
                                     <td>
@@ -306,10 +390,10 @@
 
                                 <tr>
                                     <td
-                                        colspan="{{ $user->role === 'admin' ? 6 : 5 }}"
+                                        colspan="{{ $user->role === 'admin' ? 7 : 6 }}"
                                         class="text-center text-muted py-4"
                                     >
-                                        Belum ada data.
+                                        Belum ada data pendaftaran.
                                     </td>
                                 </tr>
 

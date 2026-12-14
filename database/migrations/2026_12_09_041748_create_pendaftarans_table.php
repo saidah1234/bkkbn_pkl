@@ -10,12 +10,12 @@ return new class extends Migration
     {
         Schema::create('pendaftarans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('nik', 16);
             $table->string('nama_kepala_keluarga');
             $table->string('jenis_layanan');
             $table->text('alamat');
-            $table->enum('status', ['Menunggu', 'Disetujui', 'Ditolak'])->default('Menunggu');
+            $table->string('status')->default('Menunggu');
             $table->timestamps();
         });
     }

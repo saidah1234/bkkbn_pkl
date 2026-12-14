@@ -176,13 +176,63 @@ class BkkbnPortalController extends Controller
     // DASHBOARD
     // =========================
 
-    public function tengah()
+    public function tengah(Request $request)
     {
         $user = Auth::user();
 
-        $items = $user->role === 'admin'
-            ? Pendaftaran::with('user')->latest()->get()
-            : Pendaftaran::where('user_id', $user->id)->latest()->get();
+        $query = Pendaftaran::query()->with('user');
+
+        if ($user->role === 'admin') {
+
+            // Filter status
+            if ($request->filled('status')) {
+                $query->where('status', $request->status);
+            }
+
+            // Filter program
+            if ($request->filled('program')) {
+                $query->where('jenis_layanan', $request->program);
+            }
+
+            // Pencarian tanggal pendaftaran
+            if ($request->filled('tanggal')) {
+                $request->validate([
+                    'tanggal' => 'date',
+                ]);
+
+                $query->whereDate('created_at', $request->tanggal);
+            }
+
+            // Pengurutan nama
+            $sortNama = $request->input('sort_nama', '');
+
+            // Pengurutan tanggal
+            $sortTanggal = $request->input('sort_tanggal', 'desc');
+
+            if (! in_array($sortNama, ['', 'asc', 'desc'])) {
+                $sortNama = '';
+            }
+
+            if (! in_array($sortTanggal, ['asc', 'desc'])) {
+                $sortTanggal = 'desc';
+            }
+
+            // Jika nama dipilih, nama menjadi urutan utama.
+            if ($sortNama !== '') {
+                $query->orderBy('nama_kepala_keluarga', $sortNama)
+                      ->orderBy('created_at', $sortTanggal);
+            } else {
+                // Jika nama tidak dipilih, tanggal menjadi urutan utama.
+                $query->orderBy('created_at', $sortTanggal);
+            }
+
+        } else {
+            // User hanya dapat melihat pendaftarannya sendiri.
+            $query->where('user_id', $user->id)
+                  ->latest();
+        }
+
+        $items = $query->get();
 
         return view('tengah', compact('user', 'items'));
     }
@@ -192,29 +242,31 @@ class BkkbnPortalController extends Controller
     // =========================
 
     public function storePendaftaran(Request $request)
-    {
-        if (Auth::user()->role !== 'user') {
-            abort(403);
-        }
-
-        $request->validate([
-            'nik' => 'required|digits:16',
-            'nama_kepala_keluarga' => 'required|string|max:150',
-            'jenis_layanan' => 'required|string|max:100',
-            'alamat' => 'required|string',
-        ]);
-
-        Pendaftaran::create([
-            'user_id' => Auth::id(),
-            'nik' => $request->nik,
-            'nama_kepala_keluarga' => $request->nama_kepala_keluarga,
-            'jenis_layanan' => $request->jenis_layanan,
-            'alamat' => $request->alamat,
-            'status' => 'Menunggu',
-        ]);
-
-        return back()->with('status', 'Data pendaftaran PK/layanan berhasil disimpan.');
+{
+    if (Auth::user()->role !== 'user') {
+        abort(403);
     }
+
+    $request->validate([
+        'nik' => 'required|digits:16',
+        'nama_kepala_keluarga' => 'required|string|max:255',
+        'jenis_layanan' => 'required|string|max:255',
+        'alamat' => 'required|string',
+    ]);
+
+    Pendaftaran::create([
+        'user_id' => Auth::id(),
+        'nik' => $request->nik,
+        'nama_kepala_keluarga' => $request->nama_kepala_keluarga,
+        'jenis_layanan' => $request->jenis_layanan,
+        'alamat' => $request->alamat,
+        'status' => 'Menunggu',
+    ]);
+
+    return redirect()
+        ->route('halaman.tengah')
+        ->with('success', 'Pendaftaran berhasil dikirim!');
+}
 
     // =========================
     // UPDATE STATUS
