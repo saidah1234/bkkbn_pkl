@@ -39,7 +39,7 @@
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-6 col-lg-5">
-            <div class="card shadow-sm p-4 done-card text-center">
+            <div class="card shadow-sm p-4 done-card text-center">php 
                 <h4 class="fw-bold pastel-title mb-2">Terima Kasih</h4>
                 <p class="text-muted small mb-4">Proses Anda telah selesai tercatat di sistem BKKBN.</p>
                 <div>
