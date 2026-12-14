@@ -176,66 +176,65 @@ class BkkbnPortalController extends Controller
     // DASHBOARD
     // =========================
 
-    public function tengah(Request $request)
-    {
-        $user = Auth::user();
+    
+public function tengah(Request $request)
+{
+    $user = Auth::user();
 
-        $query = Pendaftaran::query()->with('user');
+    $query = Pendaftaran::with('user');
 
-        if ($user->role === 'admin') {
+    if ($user->role === 'admin') {
 
-            // Filter status
-            if ($request->filled('status')) {
-                $query->where('status', $request->status);
-            }
+        // Pencarian berdasarkan NIK, nama, program, atau alamat
+        if ($request->filled('search')) {
+            $search = $request->search;
 
-            // Filter program
-            if ($request->filled('program')) {
-                $query->where('jenis_layanan', $request->program);
-            }
-
-            // Pencarian tanggal pendaftaran
-            if ($request->filled('tanggal')) {
-                $request->validate([
-                    'tanggal' => 'date',
-                ]);
-
-                $query->whereDate('created_at', $request->tanggal);
-            }
-
-            // Pengurutan nama
-            $sortNama = $request->input('sort_nama', '');
-
-            // Pengurutan tanggal
-            $sortTanggal = $request->input('sort_tanggal', 'desc');
-
-            if (! in_array($sortNama, ['', 'asc', 'desc'])) {
-                $sortNama = '';
-            }
-
-            if (! in_array($sortTanggal, ['asc', 'desc'])) {
-                $sortTanggal = 'desc';
-            }
-
-            // Jika nama dipilih, nama menjadi urutan utama.
-            if ($sortNama !== '') {
-                $query->orderBy('nama_kepala_keluarga', $sortNama)
-                      ->orderBy('created_at', $sortTanggal);
-            } else {
-                // Jika nama tidak dipilih, tanggal menjadi urutan utama.
-                $query->orderBy('created_at', $sortTanggal);
-            }
-
-        } else {
-            // User hanya dapat melihat pendaftarannya sendiri.
-            $query->where('user_id', $user->id)
-                  ->latest();
+            $query->where(function ($q) use ($search) {
+                $q->where('nik', 'like', "%{$search}%")
+                    ->orWhere('nama_kepala_keluarga', 'like', "%{$search}%")
+                    ->orWhere('jenis_layanan', 'like', "%{$search}%")
+                    ->orWhere('alamat', 'like', "%{$search}%");
+            });
         }
 
-        $items = $query->get();
+        // Pencarian tanggal pendaftaran
+        if ($request->filled('tanggal')) {
+            $query->whereDate('created_at', $request->tanggal);
+        }
 
-        return view('tengah', compact('user', 'items'));
+        // Filter status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Filter program
+        if ($request->filled('program')) {
+            $query->where('jenis_layanan', $request->program);
+        }
+
+        // Pengurutan nama
+        $sortNama = in_array($request->sort_nama, ['asc', 'desc'])
+            ? $request->sort_nama
+            : 'asc';
+
+        // Pengurutan tanggal
+        $sortTanggal = in_array($request->sort_tanggal, ['asc', 'desc'])
+            ? $request->sort_tanggal
+            : 'desc';
+
+        // Tanggal menjadi pengurutan utama, nama menjadi pengurutan kedua
+        $query->orderBy('created_at', $sortTanggal)
+              ->orderBy('nama_kepala_keluarga', $sortNama);
+
+    } else {
+        $query->where('user_id', $user->id)
+              ->latest();
     }
+
+    $items = $query->get();
+
+    return view('tengah', compact('user', 'items'));
+}
 
     // =========================
     // PENDAFTARAN LAYANAN

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -212,81 +213,164 @@
                         : 'Riwayat Pendaftaran Anda' }}
                 </h5>
 
-                {{-- Filter dan Pengurutan Khusus Admin --}}
-                @if ($user->role === 'admin')
-                    <form action="{{ route('halaman.tengah') }}" method="GET" class="mb-4">
-                        <div class="row g-3 align-items-end">
+                
+{{-- Pencarian dan Filter Khusus Admin --}}
+@if ($user->role === 'admin')
 
-                            {{-- Filter Status --}}
-                            <div class="col-md-3">
-                                <label class="form-label small fw-semibold">
-                                    Filter Status
-                                </label>
+<form action="{{ route('halaman.tengah') }}" method="GET" id="filterForm" class="mb-4">
 
-                                <select name="status" class="form-select">
-                                    <option value="">Semua Status</option>
-                                    <option value="Menunggu" @selected(request('status') === 'Menunggu')>
-                                        Menunggu
-                                    </option>
-                                    <option value="Disetujui" @selected(request('status') === 'Disetujui')>
-                                        Disetujui
-                                    </option>
-                                    <option value="Ditolak" @selected(request('status') === 'Ditolak')>
-                                        Ditolak
-                                    </option>
-                                </select>
-                            </div>
+    {{-- BARIS PENCARIAN --}}
+    <div class="row g-3 mb-3">
 
-                            {{-- Filter Program --}}
-                            <div class="col-md-3">
-                                <label class="form-label small fw-semibold">
-                                    Filter Program
-                                </label>
+        <div class="col-md-8">
+            <label class="form-label small fw-semibold">
+                Cari Data Pendaftaran
+            </label>
 
-                                <select name="program" class="form-select">
-                                    <option value="">Semua Program</option>
-                                    <option value="Pendataan Keluarga (PK)" @selected(request('program') === 'Pendataan Keluarga (PK)')>
-                                        Pendataan Keluarga (PK)
-                                    </option>
-                                    <option value="Layanan KB" @selected(request('program') === 'Layanan KB')>
-                                        Layanan KB
-                                    </option>
-                                    <option value="Bina Keluarga Balita (BKB)" @selected(request('program') === 'Bina Keluarga Balita (BKB)')>
-                                        Bina Keluarga Balita (BKB)
-                                    </option>
-                                </select>
-                            </div>
+            <input
+                type="text"
+                name="search"
+                class="form-control"
+                placeholder="Cari NIK, nama kepala keluarga, program, atau alamat..."
+                value="{{ request('search') }}"
+            >
+        </div>
 
-                            {{-- Urut Nama --}}
-                            <div class="col-md-3">
-                                <label class="form-label small fw-semibold">
-                                    Urutkan Nama
-                                </label>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">
+                Cari Tanggal Pendaftaran
+            </label>
 
-                                <select name="sort_nama" class="form-select">
-                                    <option value="asc" @selected(request('sort_nama', 'asc') === 'asc')>
-                                        A - Z
-                                    </option>
-                                    <option value="desc" @selected(request('sort_nama') === 'desc')>
-                                        Z - A
-                                    </option>
-                                </select>
-                            </div>
+            <input
+                type="date"
+                name="tanggal"
+                class="form-control"
+                value="{{ request('tanggal') }}"
+                onchange="this.form.submit()"
+            >
+        </div>
 
-                            {{-- Tombol --}}
-                            <div class="col-md-3 d-flex gap-2">
-                                <button type="submit" class="btn btn-pastel w-100">
-                                    Terapkan
-                                </button>
+    </div>
 
-                                <a href="{{ route('halaman.tengah') }}" class="btn btn-outline-secondary w-100">
-                                    Reset
-                                </a>
-                            </div>
+    {{-- BARIS FILTER --}}
+    <div class="row g-3">
 
-                        </div>
-                    </form>
-                @endif
+        {{-- Filter Status --}}
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">
+                Filter Status
+            </label>
+
+            <select name="status" class="form-select auto-filter">
+                <option value="">Semua Status</option>
+
+                <option value="Menunggu" @selected(request('status') === 'Menunggu')>
+                    Menunggu
+                </option>
+
+                <option value="Disetujui" @selected(request('status') === 'Disetujui')>
+                    Disetujui
+                </option>
+
+                <option value="Ditolak" @selected(request('status') === 'Ditolak')>
+                    Ditolak
+                </option>
+            </select>
+        </div>
+
+        {{-- Filter Program --}}
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">
+                Filter Program
+            </label>
+
+            <select name="program" class="form-select auto-filter">
+                <option value="">Semua Program</option>
+
+                <option value="Pendataan Keluarga (PK)" @selected(request('program') === 'Pendataan Keluarga (PK)')>
+                    Pendataan Keluarga (PK)
+                </option>
+
+                <option value="Layanan KB" @selected(request('program') === 'Layanan KB')>
+                    Layanan KB
+                </option>
+
+                <option value="Bina Keluarga Balita (BKB)" @selected(request('program') === 'Bina Keluarga Balita (BKB)')>
+                    Bina Keluarga Balita (BKB)
+                </option>
+            </select>
+        </div>
+
+        {{-- Urut Nama --}}
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">
+                Urutkan Nama
+            </label>
+
+            <select name="sort_nama" class="form-select auto-filter">
+                <option value="asc" @selected(request('sort_nama', 'asc') === 'asc')>
+                    A - Z
+                </option>
+
+                <option value="desc" @selected(request('sort_nama') === 'desc')>
+                    Z - A
+                </option>
+            </select>
+        </div>
+
+        {{-- Urut Tanggal --}}
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">
+                Urutkan Tanggal
+            </label>
+
+            <select name="sort_tanggal" class="form-select auto-filter">
+                <option value="desc" @selected(request('sort_tanggal', 'desc') === 'desc')>
+                    Terbaru
+                </option>
+
+                <option value="asc" @selected(request('sort_tanggal') === 'asc')>
+                    Terlama
+                </option>
+            </select>
+        </div>
+
+    </div>
+
+    {{-- Tombol Reset --}}
+    <div class="d-flex justify-content-end mt-3">
+        <a href="{{ route('halaman.tengah') }}"
+           class="btn btn-outline-secondary btn-sm px-3">
+            Reset Filter
+        </a>
+    </div>
+
+</form>
+
+<script>
+    // Filter dan pengurutan langsung diterapkan saat dipilih
+    document.querySelectorAll('.auto-filter').forEach(function(element) {
+        element.addEventListener('change', function() {
+            document.getElementById('filterForm').submit();
+        });
+    });
+
+    // Pencarian teks otomatis setelah pengguna berhenti mengetik
+    let searchTimer;
+
+    const searchInput = document.querySelector('input[name="search"]');
+
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimer);
+
+        searchTimer = setTimeout(function() {
+            document.getElementById('filterForm').submit();
+        }, 500);
+    });
+</script>
+
+@endif
+
 
                 <div class="table-responsive">
 
@@ -395,7 +479,7 @@
                                         colspan="{{ $user->role === 'admin' ? 7 : 6 }}"
                                         class="text-center text-muted py-4"
                                     >
-                                        Belum ada data pendaftaran.
+                                        Tidak ada data pendaftaran yang sesuai.
                                     </td>
                                 </tr>
 
