@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pendaftaran extends Model
 {
@@ -13,9 +14,14 @@ class Pendaftaran extends Model
         'jenis_layanan',
         'alamat',
         'status',
+        'created_at',
     ];
 
-    public function user()
+    protected $casts = [
+        'created_at' => 'datetime',
+    ];
+
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
