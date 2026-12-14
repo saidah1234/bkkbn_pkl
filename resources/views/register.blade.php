@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -82,19 +81,28 @@
             line-height: 1.6;
         }
 
-        .btn-register {
+        /* Tombol biru formal dan elegan */
+        .btn-pastel {
             width: 100%;
-            border: none;
             border-radius: 9px;
-            padding: 11px;
+            padding: 11px 15px;
             font-weight: 600;
-            background: linear-gradient(100deg, #f7bfd7, #a9e4eb);
-            color: #34445c;
-            transition: 0.2s;
+            font-size: 15px;
+            color: #ffffff;
+            background: linear-gradient(135deg, #315b91 0%, #24466f 100%);
+            border: none;
+            transition: all 0.3s ease;
         }
 
-        .btn-register:hover {
-            opacity: 0.85;
+        .btn-pastel:hover {
+            color: #ffffff;
+            background: linear-gradient(135deg, #24466f 0%, #193858 100%);
+            box-shadow: 0 4px 12px rgba(36, 70, 111, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .btn-pastel:active {
+            transform: translateY(0);
         }
 
         .login-link {
@@ -206,8 +214,7 @@
             {{-- Ketentuan Password --}}
             <div
                 id="passwordRules"
-                class="password-rules mb-3
-                {{ $errors->has('password') ? 'password-invalid' : '' }}"
+                class="password-rules mb-3 {{ $errors->has('password') ? 'password-invalid' : '' }}"
             >
                 <div class="rules-title">
                     Ketentuan Password:
@@ -236,7 +243,7 @@
             </div>
 
             {{-- Tombol Daftar --}}
-            <button type="submit" class="btn-register">
+            <button type="submit" class="btn-pastel">
                 Daftar
             </button>
 

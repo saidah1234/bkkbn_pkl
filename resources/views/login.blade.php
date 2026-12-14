@@ -27,21 +27,21 @@
             border-color: #f4a7bb;
             box-shadow: 0 0 0 0.2rem rgba(255, 192, 203, 0.35);
         }
-        .btn-pastel {
-    border-radius: 10px;
-    padding: 0.6rem 1rem;
-    font-weight: 600;
-    color: #ffffff;
-    background: linear-gradient(135deg, #315b91 0%, #24466f 100%);
-    border: none;
-    transition: 0.3s ease;
-}
+                .btn-pastel {
+            border-radius: 10px;
+            padding: 0.6rem 1rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: linear-gradient(135deg, #315b91 0%, #24466f 100%);
+            border: none;
+            transition: 0.3s ease;
+        }
 
-.btn-pastel:hover {
-    color: #ffffff;
-    background: linear-gradient(135deg, #24466f 0%, #193858 100%);
-    box-shadow: 0 4px 12px rgba(36, 70, 111, 0.25);
-}
+        .btn-pastel:hover {
+            color: #ffffff;
+            background: linear-gradient(135deg, #24466f 0%, #193858 100%);
+            box-shadow: 0 4px 12px rgba(36, 70, 111, 0.25);
+        }
         
         .forgot-link {
             color: #d96b94;
