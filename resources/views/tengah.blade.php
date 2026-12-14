@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -36,21 +35,24 @@
 
         .form-control:focus,
         .form-select:focus {
-            border-color: #f4a7bb;
-            box-shadow: 0 0 0 0.2rem rgba(255, 192, 203, 0.35);
+            border-color: #6399d6;
+            box-shadow: 0 0 0 0.2rem rgba(74, 144, 226, 0.22);
         }
 
         .btn-pastel {
             border-radius: 10px;
             font-weight: 600;
-            color: #1f3a52;
-            background: linear-gradient(90deg, #ffc2d4 0%, #a8e6f0 100%);
+            color: #ffffff;
+            background: linear-gradient(135deg, #2b6cb0 0%, #4a90e2 100%);
             border: none;
+            box-shadow: 0 4px 12px rgba(43, 108, 176, 0.22);
+            transition: all 0.2s ease;
         }
 
         .btn-pastel:hover {
-            color: #162b3d;
-            background: linear-gradient(90deg, #ffb0c8 0%, #92dce8 100%);
+            color: #ffffff;
+            background: linear-gradient(135deg, #235891 0%, #3a7bc8 100%);
+            box-shadow: 0 6px 14px rgba(43, 108, 176, 0.3);
         }
 
         .table-pastel th {
