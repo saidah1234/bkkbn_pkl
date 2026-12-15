@@ -8,14 +8,12 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
+    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+
     <style>
         body {
             background: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 100%);
             min-height: 100vh;
-        }
-
-        .pastel-nav {
-            background: linear-gradient(90deg, #f7b2c8 0%, #9ce3ef 100%);
         }
 
         .card-soft {
@@ -58,27 +56,60 @@
             font-size: 48px;
             color: #4a90e2;
         }
+
+        .upload-area .form-control {
+            max-width: 500px;
+            margin: 0 auto;
+            text-align: left;
+        }
     </style>
 </head>
 
 <body>
 
+{{-- NAVBAR --}}
 <nav class="navbar navbar-light pastel-nav shadow-sm mb-4">
-    <div class="container">
-        <span class="navbar-brand fw-bold text-dark">
-            <i class="bi bi-building"></i> BKKBN
-        </span>
+    <div class="container d-flex justify-content-between align-items-center">
 
-        <span class="badge bg-white text-dark px-3 py-2">
-            ADMIN
-        </span>
+        <a href="{{ route('halaman.tengah') }}" class="navbar-brand mb-0">
+            <img
+                src="{{ asset('images/bkkbn1.png') }}"
+                alt="Logo Kementerian Kependudukan dan Pembangunan Keluarga BKKBN"
+                class="navbar-logo"
+            >
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+
+            <span class="badge bg-white text-dark text-uppercase px-2 py-2 shadow-sm">
+                {{ auth()->user()->role }}
+            </span>
+
+            <a href="{{ route('halaman.tengah') }}"
+               class="btn btn-sm btn-outline-secondary rounded-3 px-3">
+                <i class="bi bi-house-door"></i> Dashboard
+            </a>
+
+            <form action="{{ route('keluar') }}" method="POST" class="mb-0">
+                @csrf
+
+                <button type="submit" class="btn btn-sm btn-danger rounded-3 px-3">
+                    <i class="bi bi-box-arrow-right"></i> Keluar
+                </button>
+            </form>
+
+        </div>
+
     </div>
 </nav>
 
 <div class="container pb-5">
 
+    {{-- HEADER --}}
     <div class="card-soft shadow-sm p-4 mb-4">
+
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
             <div>
                 <h4 class="fw-bold pastel-title mb-1">
                     <i class="bi bi-file-earmark-spreadsheet"></i>
@@ -92,19 +123,41 @@
 
             <a href="{{ route('halaman.tengah') }}"
                class="btn btn-outline-secondary rounded-3">
-                <i class="bi bi-arrow-left"></i> Dashboard
+                <i class="bi bi-arrow-left"></i> Kembali
             </a>
+
         </div>
+
     </div>
 
+    {{-- NOTIFIKASI ERROR --}}
     @if ($errors->any())
         <div class="alert alert-danger rounded-3">
-            @foreach ($errors->all() as $error)
-                <div>{{ $error }}</div>
-            @endforeach
+            <strong><i class="bi bi-exclamation-circle me-1"></i> Terjadi kesalahan:</strong>
+
+            <ul class="mb-0 mt-2">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
     @endif
 
+    @if(session('success'))
+        <div class="alert alert-success rounded-3">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert alert-danger rounded-3">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            {{ session('error') }}
+        </div>
+    @endif
+
+    {{-- FORM UPLOAD --}}
     <div class="card-soft shadow-sm p-4">
 
         <h5 class="fw-bold pastel-title mb-2">
@@ -146,7 +199,9 @@
 
             </div>
 
+            {{-- PETUNJUK FORMAT EXCEL --}}
             <div class="alert alert-info rounded-3 small">
+
                 <strong>Pastikan urutan kolom Excel sesuai:</strong>
 
                 <ol class="mt-2 mb-0">
@@ -161,15 +216,23 @@
 
                 <hr>
 
-                Status yang diperbolehkan: Menunggu, Disetujui, dan Ditolak.
-                Pastikan kolom NIK di Excel menggunakan format Text agar 16 digit tidak berubah.
+                <strong>Status yang diperbolehkan:</strong>
+                Menunggu, Disetujui, dan Ditolak.
+
+                <p class="mb-0 mt-2">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Pastikan kolom NIK di Excel menggunakan format Text agar 16 digit tidak berubah.
+                </p>
+
             </div>
 
+            {{-- TOMBOL --}}
             <div class="d-flex justify-content-end gap-2 flex-wrap">
 
                 <a href="{{ route('impor.data') }}"
                    class="btn btn-outline-primary rounded-3 px-3">
-                    <i class="bi bi-database"></i> Lihat Data Impor
+                    <i class="bi bi-database"></i>
+                    Lihat Data Impor
                 </a>
 
                 <button type="submit" class="btn btn-import px-4 py-2">
@@ -187,17 +250,23 @@
 
 <script>
     document.getElementById('file').addEventListener('change', function() {
+
         const fileName = this.files.length
             ? 'File dipilih: ' + this.files[0].name
             : '';
 
         document.getElementById('fileName').textContent = fileName;
+
     });
 </script>
 
 </body>
 <<<<<<< HEAD
+<<<<<<< HEAD
 </html>
 =======
 </html>b         
 >>>>>>> c12d8c187160319dd274a8ff854d4f8f2ae4b9a7
+=======
+</html>
+>>>>>>> 66a86694b12d7c745bb5607a60eb264af5998413
