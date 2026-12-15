@@ -196,4 +196,8 @@
 </script>
 
 </body>
+<<<<<<< HEAD
 </html>
+=======
+</html>b         
+>>>>>>> c12d8c187160319dd274a8ff854d4f8f2ae4b9a7
