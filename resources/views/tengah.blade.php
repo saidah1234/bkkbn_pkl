@@ -102,7 +102,7 @@
         {{-- LOGO BKKBN --}}
         <a href="{{ route('halaman.tengah') }}" class="navbar-brand mb-0">
             <img
-                src="{{ asset('images/bkkbn.png') }}"
+                src="{{ asset('images/bkkbn1.png') }}"
                 alt="Logo Kementerian Kependudukan dan Pembangunan Keluarga BKKBN"
                 class="navbar-logo"
             >
