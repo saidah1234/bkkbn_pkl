@@ -7,101 +7,99 @@
     <title>Data Impor | BKKBN</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <style>
-        body {
-            background: #f5f7fb;
-            font-family: Arial, sans-serif;
-        }
-
-        .container {
-            max-width: 1400px;
-        }
-
-        .card {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 2px 12px rgba(0,0,0,.05);
-        }
-
-        .stat-card {
-            padding: 20px;
-        }
-
-        .stat-number {
-            font-size: 28px;
-            font-weight: 700;
-        }
-
-        .table th {
-            white-space: nowrap;
-            background: #f1f4f9;
-        }
-
-        .table td {
-            vertical-align: middle;
-        }
-
-        .btn {
-            border-radius: 8px;
-        }
-
-        .table-responsive {
-            overflow-x: auto;
-        }
-
-        .checkbox-column {
-            width: 55px;
-            text-align: center;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
 </head>
 
 <body>
 
-<div class="container py-4">
+{{-- NAVBAR --}}
+<nav class="navbar navbar-light pastel-nav shadow-sm mb-4">
+    <div class="container d-flex justify-content-between align-items-center">
+
+        <a href="{{ route('halaman.tengah') }}" class="navbar-brand mb-0">
+            <img
+                src="{{ asset('images/bkkbn1.png') }}"
+                alt="Logo Kementerian Kependudukan dan Pembangunan Keluarga BKKBN"
+                class="navbar-logo"
+            >
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+
+            <span class="badge bg-white text-dark text-uppercase px-2 py-2 shadow-sm">
+                {{ auth()->user()->role }}
+            </span>
+
+            <a href="{{ route('halaman.tengah') }}"
+               class="btn btn-sm btn-outline-secondary rounded-3 px-3">
+                <i class="bi bi-house-door"></i> Dashboard
+            </a>
+
+            <form action="{{ route('keluar') }}" method="POST" class="mb-0">
+                @csrf
+
+                <button type="submit" class="btn btn-sm btn-danger rounded-3 px-3">
+                    <i class="bi bi-box-arrow-right"></i> Keluar
+                </button>
+            </form>
+
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
 
     {{-- HEADER --}}
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h3 class="fw-bold mb-1">Data Impor Excel</h3>
-
-            <p class="text-muted mb-0">
-                Periksa dan kelola data sebelum dimasukkan ke Data Utama.
+            <h4 class="page-title fw-bold mb-1">Preview Data Impor</h4>
+            <p class="subtitle mb-0">
+                Periksa dan validasi data sebelum dimasukkan ke data utama.
             </p>
         </div>
 
-        <div class="d-flex gap-2">
-            <a href="{{ route('impor.index') }}" class="btn btn-primary">
-                Impor Excel
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ asset('templates/template_data_impor.xlsx') }}"
+               class="btn btn-success"
+               download>
+                <i class="bi bi-file-earmark-excel"></i>
+                Download Template Excel
             </a>
 
-            <a href="{{ route('halaman.tengah') }}" class="btn btn-outline-secondary">
-                Kembali
+            <a href="{{ route('impor.index') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i>
+                Upload Excel
             </a>
         </div>
-
     </div>
 
-    {{-- NOTIFIKASI --}}
+    {{-- ALERT --}}
     @if(session('success'))
-        <div class="alert alert-success">
+        <div class="alert alert-success alert-dismissible fade show rounded-3">
+            <i class="bi bi-check-circle me-2"></i>
             {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     @if(session('error'))
-        <div class="alert alert-danger">
+        <div class="alert alert-danger alert-dismissible fade show rounded-3">
+            <i class="bi bi-exclamation-circle me-2"></i>
             {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     @if($errors->any())
-        <div class="alert alert-danger">
-            @foreach($errors->all() as $error)
-                <div>{{ $error }}</div>
-            @endforeach
+        <div class="alert alert-danger rounded-3">
+            <strong>Terjadi kesalahan:</strong>
+            <ul class="mb-0 mt-2">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
     @endif
 
@@ -109,203 +107,268 @@
     <div class="row g-3 mb-4">
 
         <div class="col-md-4">
-            <div class="card stat-card">
-                <div class="text-muted">Total Data Impor</div>
-                <div class="stat-number">
-                    {{ $totalDataImpor }}
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Total Data Impor</div>
+                        <div class="stat-number">
+                            {{ number_format($totalDataImpor ?? 0) }}
+                        </div>
+                    </div>
+
+                    <div class="stat-icon bg-primary-subtle text-primary">
+                        <i class="bi bi-database"></i>
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="card stat-card">
-                <div class="text-muted">Data Valid</div>
-                <div class="stat-number text-success">
-                    {{ $totalValid }}
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Data Valid</div>
+                        <div class="stat-number text-success">
+                            {{ number_format($totalValid ?? 0) }}
+                        </div>
+                    </div>
+
+                    <div class="stat-icon bg-success-subtle text-success">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="card stat-card">
-                <div class="text-muted">Data Bermasalah</div>
-                <div class="stat-number text-danger">
-                    {{ $totalBermasalah }}
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Data Bermasalah</div>
+                        <div class="stat-number text-danger">
+                            {{ number_format($totalBermasalah ?? 0) }}
+                        </div>
+                    </div>
+
+                    <div class="stat-icon bg-danger-subtle text-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
                 </div>
             </div>
         </div>
 
     </div>
 
-    {{-- TABEL DATA --}}
-    <div class="card p-3">
+    {{-- FILTER --}}
+    <div class="main-card mb-4">
 
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="filter-title mb-3">
+            <i class="bi bi-funnel me-2"></i>
+            Pencarian dan Filter Data
+        </div>
+
+        <form action="{{ route('impor.data') }}" method="GET" id="filterForm">
+
+            <div class="row g-3">
+
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label small fw-semibold">Pencarian</label>
+                    <input
+                        type="text"
+                        name="search"
+                        id="searchInput"
+                        class="form-control"
+                        placeholder="Cari NIK, nama, program, atau alamat..."
+                        value="{{ request('search') }}"
+                    >
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <label class="form-label small fw-semibold">Tanggal</label>
+                    <input
+                        type="date"
+                        name="tanggal"
+                        class="form-control auto-filter"
+                        value="{{ request('tanggal') }}"
+                    >
+                </div>
+
+                <div class="col-lg-2 col-md-4">
+                    <label class="form-label small fw-semibold">Status</label>
+                    <select name="status" class="form-select auto-filter">
+                        <option value="">Semua Status</option>
+                        <option value="Menunggu" {{ request('status') == 'Menunggu' ? 'selected' : '' }}>Menunggu</option>
+                        <option value="Disetujui" {{ request('status') == 'Disetujui' ? 'selected' : '' }}>Disetujui</option>
+                        <option value="Ditolak" {{ request('status') == 'Ditolak' ? 'selected' : '' }}>Ditolak</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-4">
+                    <label class="form-label small fw-semibold">Validasi</label>
+                    <select name="validasi" class="form-select auto-filter">
+                        <option value="">Semua Data</option>
+                        <option value="valid" {{ request('validasi') == 'valid' ? 'selected' : '' }}>Valid</option>
+                        <option value="bermasalah" {{ request('validasi') == 'bermasalah' ? 'selected' : '' }}>Bermasalah</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-4">
+                    <label class="form-label small fw-semibold">Urutan Tanggal</label>
+                    <select name="sort_tanggal" class="form-select auto-filter">
+                        <option value="desc" {{ request('sort_tanggal', 'desc') == 'desc' ? 'selected' : '' }}>Terbaru</option>
+                        <option value="asc" {{ request('sort_tanggal') == 'asc' ? 'selected' : '' }}>Terlama</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a href="{{ route('impor.data') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Reset Filter
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i>
+                    Cari Data
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    {{-- TABEL DATA --}}
+    <div class="main-card">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
 
             <div>
-                <h5 class="fw-bold mb-1">
-                    Daftar Data Sementara
-                </h5>
-
+                <h5 class="fw-bold mb-1">Daftar Data Impor</h5>
                 <small class="text-muted">
-                    Pilih data valid untuk dipindahkan atau pilih data untuk dihapus.
+                    Menampilkan
+                    {{ $dataImpor->firstItem() ?? 0 }} -
+                    {{ $dataImpor->lastItem() ?? 0 }}
+                    dari {{ $dataImpor->total() }} data
                 </small>
             </div>
 
-            <div class="d-flex gap-2 flex-wrap">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="small text-muted">
+                    Dipilih: <strong id="jumlahDipilih">0</strong>
+                </span>
 
-                {{-- FORM PINDAHKAN --}}
-                <form
-                    action="{{ route('impor.confirm') }}"
-                    method="POST"
-                    id="formPindahkan"
-                    class="mb-0"
-                >
-                    @csrf
+                <button type="button"
+                        class="btn btn-success"
+                        id="btnPindah"
+                        disabled
+                        onclick="konfirmasiPindah()">
+                    <i class="bi bi-database-add"></i>
+                    Pindahkan ke Data Utama
+                </button>
 
-                    <div id="idPindahkanTerpilih"></div>
-
-                    <button
-                        type="submit"
-                        class="btn btn-primary"
-                        onclick="return konfirmasiPindah()"
-                    >
-                        <i class="bi bi-database-add"></i>
-                        Tambahkan ke Data Utama
-                    </button>
-                </form>
-
-                {{-- FORM HAPUS --}}
-                <form
-                    action="{{ route('impor.delete') }}"
-                    method="POST"
-                    id="formHapus"
-                    class="mb-0"
-                >
-                    @csrf
-                    @method('DELETE')
-
-                    <div id="idHapusTerpilih"></div>
-
-                    <button
-                        type="submit"
+                <button type="button"
                         class="btn btn-danger"
-                        onclick="return konfirmasiHapus()"
-                    >
-                        <i class="bi bi-trash"></i>
-                        Hapus Data Terpilih
-                    </button>
-                </form>
-
+                        id="btnHapus"
+                        disabled
+                        onclick="konfirmasiHapus()">
+                    <i class="bi bi-trash"></i>
+                    Hapus
+                </button>
             </div>
 
         </div>
 
-        <hr>
+        {{-- FORM PINDAH --}}
+        <form action="{{ route('impor.confirm') }}"
+              method="POST"
+              id="formPindah">
 
-        {{-- CHECKBOX PILIH SEMUA --}}
-        <div class="d-flex flex-wrap gap-4 mb-3">
+            @csrf
 
-            <label class="d-flex align-items-center gap-2">
-                <input type="checkbox" id="pilihSemuaValid">
-                <span class="fw-semibold">
-                    Pilih Semua Data Valid
-                </span>
-            </label>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
 
-            <label class="d-flex align-items-center gap-2">
-                <input type="checkbox" id="pilihSemuaHapus">
-                <span class="fw-semibold">
-                    Pilih Semua Data
-                </span>
-            </label>
-
-        </div>
-
-        <div class="table-responsive">
-
-            <table class="table table-bordered table-hover">
-
-                <thead>
-                    <tr>
-                        <th class="checkbox-column">Pindahkan</th>
-                        <th class="checkbox-column">Hapus</th>
-                        <th>No.</th>
-                        <th>Tanggal</th>
-                        <th>NIK</th>
-                        <th>Nama Kepala Keluarga</th>
-                        <th>Jenis Layanan</th>
-                        <th>Alamat</th>
-                        <th>Status</th>
-                        <th>Validasi</th>
-                        <th>Keterangan</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    @forelse($dataImpor as $index => $item)
-
+                    <thead>
                         <tr>
+                            <th width="45">
+                                <input type="checkbox" class="form-check-input" id="pilihSemua">
+                            </th>
+                            <th>Nama File</th>
+                            <th>Tanggal</th>
+                            <th>NIK</th>
+                            <th>Kepala Keluarga</th>
+                            <th>Program</th>
+                            <th>Alamat</th>
+                            <th>Status</th>
+                            <th>Validasi</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
 
-                            {{-- CHECKBOX PINDAHKAN --}}
-                            <td class="text-center">
+                    <tbody>
 
+                    @forelse($dataImpor as $item)
+
+                        <tr class="{{ !$item->is_valid ? 'invalid-row' : '' }}">
+
+                            <td>
                                 @if($item->is_valid)
-                                    <input
-                                        type="checkbox"
-                                        class="checkbox-valid"
-                                        value="{{ $item->id }}"
-                                    >
+                                    <input type="checkbox"
+                                           class="form-check-input data-checkbox"
+                                           name="data_ids[]"
+                                           value="{{ $item->id }}">
                                 @else
-                                    <input type="checkbox" disabled>
+                                    <input type="checkbox"
+                                           class="form-check-input"
+                                           disabled>
                                 @endif
-
-                            </td>
-
-                            {{-- CHECKBOX HAPUS --}}
-                            <td class="text-center">
-                                <input
-                                    type="checkbox"
-                                    class="checkbox-hapus"
-                                    value="{{ $item->id }}"
-                                >
                             </td>
 
                             <td>
-                                {{ $dataImpor->firstItem() + $index }}
+                                <span class="fw-semibold">
+                                    {{ $item->nama_file ?? '-' }}
+                                </span>
                             </td>
 
                             <td>
-                                {{ $item->tanggal?->format('d-m-Y') ?? '-' }}
+                                {{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('d/m/Y') : '-' }}
                             </td>
 
                             <td>{{ $item->nik ?? '-' }}</td>
-
-                            <td>
-                                {{ $item->nama_kepala_keluarga ?? '-' }}
-                            </td>
-
+                            <td>{{ $item->nama_kepala_keluarga ?? '-' }}</td>
                             <td>{{ $item->jenis_layanan ?? '-' }}</td>
-
                             <td>{{ $item->alamat ?? '-' }}</td>
 
-                            <td>{{ $item->status ?? '-' }}</td>
+                            <td>
+                                @if($item->status == 'Menunggu')
+                                    <span class="badge badge-menunggu">Menunggu</span>
+                                @elseif($item->status == 'Disetujui')
+                                    <span class="badge badge-disetujui">Disetujui</span>
+                                @elseif($item->status == 'Ditolak')
+                                    <span class="badge badge-ditolak">Ditolak</span>
+                                @else
+                                    <span class="badge bg-secondary">{{ $item->status ?? '-' }}</span>
+                                @endif
+                            </td>
 
                             <td>
                                 @if($item->is_valid)
-                                    <span class="badge bg-success">
-                                        Valid
+                                    <span class="badge badge-valid">
+                                        <i class="bi bi-check-circle"></i> Valid
                                     </span>
                                 @else
-                                    <span class="badge bg-danger">
-                                        Bermasalah
+                                    <span class="badge badge-invalid">
+                                        <i class="bi bi-x-circle"></i> Bermasalah
                                     </span>
                                 @endif
                             </td>
 
                             <td>
-                                {{ $item->keterangan ?? '-' }}
+                                @if($item->keterangan)
+                                    <span class="text-danger">{{ $item->keterangan }}</span>
+                                @else
+                                    <span class="text-muted">-</span>
+                                @endif
                             </td>
 
                         </tr>
@@ -313,121 +376,147 @@
                     @empty
 
                         <tr>
-                            <td colspan="11" class="text-center text-muted py-4">
-                                Belum ada data impor.
+                            <td colspan="10">
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    <h6 class="fw-bold">Data tidak ditemukan</h6>
+                                    <p class="mb-0 small">
+                                        Belum ada data impor atau data tidak sesuai filter.
+                                    </p>
+                                </div>
                             </td>
                         </tr>
 
                     @endforelse
 
-                </tbody>
+                    </tbody>
+                </table>
+            </div>
 
-            </table>
+        </form>
 
-        </div>
+        {{-- FORM HAPUS --}}
+        <form action="{{ route('impor.delete') }}"
+              method="POST"
+              id="formHapus">
 
-        <div class="mt-3">
+            @csrf
+            @method('DELETE')
+
+            <div id="hapusIds"></div>
+
+        </form>
+
+        {{-- PAGINATION --}}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4">
+
+            <small class="text-muted">
+                Halaman {{ $dataImpor->currentPage() }}
+                dari {{ $dataImpor->lastPage() }}
+            </small>
+
             {{ $dataImpor->links() }}
+
         </div>
 
     </div>
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 <script>
-    const pilihSemuaValid = document.getElementById('pilihSemuaValid');
-    const pilihSemuaHapus = document.getElementById('pilihSemuaHapus');
+    // PENCARIAN OTOMATIS
+    let searchTimer;
 
-    const checkboxValid = document.querySelectorAll('.checkbox-valid');
-    const checkboxHapus = document.querySelectorAll('.checkbox-hapus');
+    const searchInput = document.getElementById('searchInput');
 
-    // PILIH SEMUA DATA VALID
-    pilihSemuaValid.addEventListener('change', function() {
-        checkboxValid.forEach(function(checkbox) {
-            checkbox.checked = pilihSemuaValid.checked;
+    searchInput.addEventListener('input', function () {
+        clearTimeout(searchTimer);
+
+        searchTimer = setTimeout(function () {
+            document.getElementById('filterForm').submit();
+        }, 500);
+    });
+
+    // FILTER OTOMATIS
+    document.querySelectorAll('.auto-filter').forEach(function (filter) {
+        filter.addEventListener('change', function () {
+            document.getElementById('filterForm').submit();
         });
     });
 
-    checkboxValid.forEach(function(checkbox) {
-        checkbox.addEventListener('change', function() {
-            pilihSemuaValid.checked =
-                checkboxValid.length > 0 &&
-                [...checkboxValid].every(item => item.checked);
+    // CHECKBOX
+    const pilihSemua = document.getElementById('pilihSemua');
+    const checkboxes = document.querySelectorAll('.data-checkbox');
+
+    const jumlahDipilih = document.getElementById('jumlahDipilih');
+    const btnPindah = document.getElementById('btnPindah');
+    const btnHapus = document.getElementById('btnHapus');
+
+    function updatePilihan() {
+        const jumlah = document.querySelectorAll('.data-checkbox:checked').length;
+
+        jumlahDipilih.textContent = jumlah;
+
+        btnPindah.disabled = jumlah === 0;
+        btnHapus.disabled = jumlah === 0;
+
+        if (pilihSemua) {
+            pilihSemua.checked =
+                checkboxes.length > 0 &&
+                document.querySelectorAll('.data-checkbox:checked').length === checkboxes.length;
+
+            pilihSemua.indeterminate =
+                jumlah > 0 && jumlah < checkboxes.length;
+        }
+    }
+
+    if (pilihSemua) {
+        pilihSemua.addEventListener('change', function () {
+            checkboxes.forEach(function (checkbox) {
+                checkbox.checked = pilihSemua.checked;
+            });
+
+            updatePilihan();
         });
+    }
+
+    checkboxes.forEach(function (checkbox) {
+        checkbox.addEventListener('change', updatePilihan);
     });
 
-    // PILIH SEMUA DATA UNTUK DIHAPUS
-    pilihSemuaHapus.addEventListener('change', function() {
-        checkboxHapus.forEach(function(checkbox) {
-            checkbox.checked = pilihSemuaHapus.checked;
-        });
-    });
-
-    checkboxHapus.forEach(function(checkbox) {
-        checkbox.addEventListener('change', function() {
-            pilihSemuaHapus.checked =
-                checkboxHapus.length > 0 &&
-                [...checkboxHapus].every(item => item.checked);
-        });
-    });
-
-    // KONFIRMASI PINDAHKAN
+    // PINDAHKAN DATA
     function konfirmasiPindah() {
-        const terpilih = document.querySelectorAll('.checkbox-valid:checked');
+        const jumlah = document.querySelectorAll('.data-checkbox:checked').length;
 
-        if (terpilih.length === 0) {
-            alert('Pilih minimal satu data valid terlebih dahulu.');
-            return false;
+        if (jumlah === 0) {
+            alert('Pilih data valid terlebih dahulu.');
+            return;
         }
 
-        const konfirmasi = confirm(
-            'Pindahkan ' + terpilih.length +
-            ' data terpilih ke Data Utama?'
-        );
-
-        if (!konfirmasi) {
-            return false;
+        if (confirm('Pindahkan ' + jumlah + ' data terpilih ke Data Utama?')) {
+            document.getElementById('formPindah').submit();
         }
-
-        const container = document.getElementById('idPindahkanTerpilih');
-        container.innerHTML = '';
-
-        terpilih.forEach(function(checkbox) {
-            const input = document.createElement('input');
-
-            input.type = 'hidden';
-            input.name = 'data_ids[]';
-            input.value = checkbox.value;
-
-            container.appendChild(input);
-        });
-
-        return true;
     }
 
-    // KONFIRMASI HAPUS
+    // HAPUS DATA
     function konfirmasiHapus() {
-        const terpilih = document.querySelectorAll('.checkbox-hapus:checked');
+        const terpilih = document.querySelectorAll('.data-checkbox:checked');
 
         if (terpilih.length === 0) {
-            alert('Pilih minimal satu data yang ingin dihapus.');
-            return false;
+            alert('Pilih data yang ingin dihapus.');
+            return;
         }
 
-        const konfirmasi = confirm(
-            'Apakah kamu yakin ingin menghapus ' +
-            terpilih.length +
-            ' data impor? Data yang dihapus tidak dapat dikembalikan.'
-        );
-
-        if (!konfirmasi) {
-            return false;
+        if (!confirm('Yakin ingin menghapus ' + terpilih.length + ' data terpilih?')) {
+            return;
         }
 
-        const container = document.getElementById('idHapusTerpilih');
+        const container = document.getElementById('hapusIds');
         container.innerHTML = '';
 
-        terpilih.forEach(function(checkbox) {
+        terpilih.forEach(function (checkbox) {
             const input = document.createElement('input');
 
             input.type = 'hidden';
@@ -437,8 +526,10 @@
             container.appendChild(input);
         });
 
-        return true;
+        document.getElementById('formHapus').submit();
     }
+
+    updatePilihan();
 </script>
 
 </body>

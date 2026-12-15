@@ -562,15 +562,93 @@ class BkkbnPortalController extends Controller
     // HALAMAN DATA IMPOR
     // =========================
 
-    public function showDataImpor()
+    public function showDataImpor(Request $request)
     {
         if (Auth::user()->role !== 'admin') {
             abort(403);
         }
 
-        $dataImpor = DataImpor::latest()
-            ->paginate(50);
+        // Query utama data impor
+        $query = DataImpor::query();
 
+        // =========================
+        // PENCARIAN
+        // =========================
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+
+            $query->where(function ($q) use ($search) {
+                $q->where('nik', 'like', "%{$search}%")
+                    ->orWhere('nama_kepala_keluarga', 'like', "%{$search}%")
+                    ->orWhere('jenis_layanan', 'like', "%{$search}%")
+                    ->orWhere('alamat', 'like', "%{$search}%");
+            });
+        }
+
+        // =========================
+        // FILTER TANGGAL
+        // =========================
+
+        if ($request->filled('tanggal')) {
+            $request->validate([
+                'tanggal' => 'date',
+            ]);
+
+            $query->whereDate('tanggal', $request->tanggal);
+        }
+
+        // =========================
+        // FILTER STATUS
+        // =========================
+
+        if ($request->filled('status')) {
+            $request->validate([
+                'status' => 'in:Menunggu,Disetujui,Ditolak',
+            ]);
+
+            $query->where('status', $request->status);
+        }
+
+        // =========================
+        // FILTER VALIDASI
+        // =========================
+
+        if ($request->filled('validasi')) {
+            $request->validate([
+                'validasi' => 'in:valid,bermasalah',
+            ]);
+
+            if ($request->validasi === 'valid') {
+                $query->where('is_valid', true);
+            } elseif ($request->validasi === 'bermasalah') {
+                $query->where('is_valid', false);
+            }
+        }
+
+        // =========================
+        // SORTING TANGGAL
+        // =========================
+
+        $sortTanggal = in_array($request->sort_tanggal, ['asc', 'desc'])
+            ? $request->sort_tanggal
+            : 'desc';
+
+        $query->orderBy('tanggal', $sortTanggal)
+            ->orderBy('id', $sortTanggal);
+
+        // =========================
+        // PAGINATION
+        // =========================
+
+        $dataImpor = $query->paginate(50)->withQueryString();
+
+        // =========================
+        // STATISTIK
+        // =========================
+
+        // Statistik tetap menghitung seluruh data,
+        // bukan hanya hasil pencarian atau filter.
         $totalDataImpor = DataImpor::count();
 
         $totalValid = DataImpor::where('is_valid', true)->count();
