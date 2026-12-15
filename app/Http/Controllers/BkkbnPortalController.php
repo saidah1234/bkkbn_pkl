@@ -391,21 +391,34 @@ class BkkbnPortalController extends Controller
             $namaFile = $request->file('file')->getClientOriginalName();
 
             $nikDalamFile = [];
+            $isFirstRow = true;
 
             DB::transaction(function () use (
                 $rows,
                 $batchId,
                 $namaFile,
-                &$nikDalamFile
+                &$nikDalamFile,
+                &$isFirstRow
             ) {
                 foreach ($rows as $row) {
-
                     $tanggalAsli = $row[1] ?? null;
                     $nik = trim((string) ($row[2] ?? ''));
                     $nama = trim((string) ($row[3] ?? ''));
                     $layanan = trim((string) ($row[4] ?? ''));
                     $alamat = trim((string) ($row[5] ?? ''));
                     $statusAsli = trim((string) ($row[6] ?? ''));
+
+                    // Lewati baris pertama jika merupakan header kolom
+                    if ($isFirstRow) {
+                        $isFirstRow = false;
+
+                        if (
+                            in_array(strtolower(trim((string) $tanggalAsli)), ['tanggal', 'date'], true) ||
+                            strtolower($nik) === 'nik'
+                        ) {
+                            continue;
+                        }
+                    }
 
                     // Lewati baris yang benar-benar kosong
                     if (
@@ -428,6 +441,7 @@ class BkkbnPortalController extends Controller
                     ];
 
                     $statusKey = strtolower($statusAsli);
+                    $statusFinal = $statusMapping[$statusKey] ?? null;
 
                     $masalah = [];
 
@@ -451,7 +465,7 @@ class BkkbnPortalController extends Controller
                         $masalah[] = 'Tanggal tidak valid.';
                     }
 
-                    if (!isset($statusMapping[$statusKey])) {
+                    if (!$statusFinal) {
                         $masalah[] = 'Status harus Menunggu, Disetujui, atau Ditolak.';
                     }
 
@@ -476,9 +490,7 @@ class BkkbnPortalController extends Controller
                         'nama_kepala_keluarga' => $nama !== '' ? $nama : null,
                         'jenis_layanan' => $layanan !== '' ? $layanan : null,
                         'alamat' => $alamat !== '' ? $alamat : null,
-                        'status' => isset($statusMapping[$statusKey])
-                            ? $statusMapping[$statusKey]
-                            : $statusAsli,
+                        'status' => $statusFinal ?? 'Menunggu',
                         'is_valid' => count($masalah) === 0,
                         'keterangan' => count($masalah) === 0
                             ? 'Data siap dipindahkan.'
@@ -494,14 +506,13 @@ class BkkbnPortalController extends Controller
             report($e);
 
             return back()->withErrors([
-                'file' => 'File gagal diproses. Periksa format dan isi Excel.',
+                'file' => 'File gagal diproses: ' . $e->getMessage(),
             ]);
 
         } finally {
             Storage::disk('local')->delete($path);
         }
     }
-
 
     // =========================
     // KONVERSI TANGGAL EXCEL
