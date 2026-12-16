@@ -7,8 +7,33 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+
+    <style>
+        #areaTabel {
+            position: relative;
+            min-height: 200px;
+        }
+
+        #loaderTabel {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        #loaderTabel.active {
+            display: flex;
+        }
+
+        .invalid-row {
+            background-color: #fff1f1;
+        }
+    </style>
 </head>
 
 <body>
@@ -20,7 +45,7 @@
         <a href="{{ route('halaman.tengah') }}" class="navbar-brand mb-0">
             <img
                 src="{{ asset('images/bkkbn1.png') }}"
-                alt="Logo Kementerian Kependudukan dan Pembangunan Keluarga BKKBN"
+                alt="Logo BKKBN"
                 class="navbar-logo"
             >
         </a>
@@ -52,14 +77,19 @@
 
     {{-- HEADER --}}
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
         <div>
-            <h4 class="page-title fw-bold mb-1">Preview Data Impor</h4>
+            <h4 class="page-title fw-bold mb-1">
+                Preview Data Impor
+            </h4>
+
             <p class="subtitle mb-0">
                 Periksa dan validasi data sebelum dimasukkan ke data utama.
             </p>
         </div>
 
         <div class="d-flex flex-wrap gap-2">
+
             <a href="{{ asset('templates/template_data_impor.xlsx') }}"
                class="btn btn-success"
                download>
@@ -71,6 +101,7 @@
                 <i class="bi bi-plus-circle"></i>
                 Upload Excel
             </a>
+
         </div>
     </div>
 
@@ -94,6 +125,7 @@
     @if($errors->any())
         <div class="alert alert-danger rounded-3">
             <strong>Terjadi kesalahan:</strong>
+
             <ul class="mb-0 mt-2">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -277,122 +309,211 @@
 
         </div>
 
-        {{-- FORM PINDAH --}}
-        <form action="{{ route('impor.confirm') }}"
-              method="POST"
-              id="formPindah">
-
-            @csrf
-
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-
-                    <thead>
-                        <tr>
-                            <th width="45">
-                                <input type="checkbox" class="form-check-input" id="pilihSemua">
-                            </th>
-                            <th>Nama File</th>
-                            <th>Tanggal</th>
-                            <th>NIK</th>
-                            <th>Kepala Keluarga</th>
-                            <th>Program</th>
-                            <th>Alamat</th>
-                            <th>Status</th>
-                            <th>Validasi</th>
-                            <th>Keterangan</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                    @forelse($dataImpor as $item)
-
-                        <tr class="{{ !$item->is_valid ? 'invalid-row' : '' }}">
-
-                            <td>
-                                @if($item->is_valid)
-                                    <input type="checkbox"
-                                           class="form-check-input data-checkbox"
-                                           name="data_ids[]"
-                                           value="{{ $item->id }}">
-                                @else
-                                    <input type="checkbox"
-                                           class="form-check-input"
-                                           disabled>
-                                @endif
-                            </td>
-
-                            <td>
-                                <span class="fw-semibold">
-                                    {{ $item->nama_file ?? '-' }}
-                                </span>
-                            </td>
-
-                            <td>
-                                {{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('d/m/Y') : '-' }}
-                            </td>
-
-                            <td>{{ $item->nik ?? '-' }}</td>
-                            <td>{{ $item->nama_kepala_keluarga ?? '-' }}</td>
-                            <td>{{ $item->jenis_layanan ?? '-' }}</td>
-                            <td>{{ $item->alamat ?? '-' }}</td>
-
-                            <td>
-                                @if($item->status == 'Menunggu')
-                                    <span class="badge badge-menunggu">Menunggu</span>
-                                @elseif($item->status == 'Disetujui')
-                                    <span class="badge badge-disetujui">Disetujui</span>
-                                @elseif($item->status == 'Ditolak')
-                                    <span class="badge badge-ditolak">Ditolak</span>
-                                @else
-                                    <span class="badge bg-secondary">{{ $item->status ?? '-' }}</span>
-                                @endif
-                            </td>
-
-                            <td>
-                                @if($item->is_valid)
-                                    <span class="badge badge-valid">
-                                        <i class="bi bi-check-circle"></i> Valid
-                                    </span>
-                                @else
-                                    <span class="badge badge-invalid">
-                                        <i class="bi bi-x-circle"></i> Bermasalah
-                                    </span>
-                                @endif
-                            </td>
-
-                            <td>
-                                @if($item->keterangan)
-                                    <span class="text-danger">{{ $item->keterangan }}</span>
-                                @else
-                                    <span class="text-muted">-</span>
-                                @endif
-                            </td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-                            <td colspan="10">
-                                <div class="empty-state">
-                                    <i class="bi bi-inbox"></i>
-                                    <h6 class="fw-bold">Data tidak ditemukan</h6>
-                                    <p class="mb-0 small">
-                                        Belum ada data impor atau data tidak sesuai filter.
-                                    </p>
-                                </div>
-                            </td>
-                        </tr>
-
-                    @endforelse
-
-                    </tbody>
-                </table>
+        <div id="areaTabel">
+            <div id="loaderTabel">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Memuat...</span>
+                </div>
             </div>
 
-        </form>
+            {{-- FORM PINDAH --}}
+            <form action="{{ route('impor.confirm') }}"
+                  method="POST"
+                  id="formPindah">
+
+                @csrf
+
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+
+                        <thead>
+                            <tr>
+                                <th width="45">
+                                    <input type="checkbox" class="form-check-input" id="pilihSemua">
+                                </th>
+                                <th>Nama File</th>
+                                <th>Tanggal</th>
+                                <th>NIK</th>
+                                <th>Kepala Keluarga</th>
+                                <th>Program</th>
+                                <th>Alamat</th>
+                                <th>Status</th>
+                                <th>Validasi</th>
+                                <th>Keterangan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        @forelse($dataImpor as $item)
+
+                            <tr class="{{ !$item->is_valid ? 'invalid-row' : '' }}">
+
+                                <td>
+                                    @if($item->is_valid)
+                                        <input type="checkbox"
+                                               class="form-check-input data-checkbox"
+                                               name="data_ids[]"
+                                               value="{{ $item->id }}">
+                                    @else
+                                        <input type="checkbox"
+                                               class="form-check-input"
+                                               disabled>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    <span class="fw-semibold">
+                                        {{ $item->nama_file ?? '-' }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('d/m/Y') : '-' }}
+                                </td>
+
+                                <td>{{ $item->nik ?? '-' }}</td>
+                                <td>{{ $item->nama_kepala_keluarga ?? '-' }}</td>
+                                <td>{{ $item->jenis_layanan ?? '-' }}</td>
+                                <td>{{ $item->alamat ?? '-' }}</td>
+
+                                <td>
+                                    @if($item->status == 'Menunggu')
+                                        <span class="badge badge-menunggu">Menunggu</span>
+                                    @elseif($item->status == 'Disetujui')
+                                        <span class="badge badge-disetujui">Disetujui</span>
+                                    @elseif($item->status == 'Ditolak')
+                                        <span class="badge badge-ditolak">Ditolak</span>
+                                    @else
+                                        <span class="badge bg-secondary">{{ $item->status ?? '-' }}</span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    @if($item->is_valid)
+                                        <span class="badge badge-valid">
+                                            <i class="bi bi-check-circle"></i> Valid
+                                        </span>
+                                    @else
+                                        <span class="badge badge-invalid">
+                                            <i class="bi bi-x-circle"></i> Bermasalah
+                                        </span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    @if($item->keterangan)
+                                        <span class="text-danger">{{ $item->keterangan }}</span>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-warning btn-edit-impor"
+                                        data-action="{{ route('data-impor.update', $item->id) }}"
+                                        data-tanggal="{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('Y-m-d') : '' }}"
+                                        data-nik="{{ $item->nik ?? '' }}"
+                                        data-nama-kk="{{ $item->nama_kepala_keluarga ?? '' }}"
+                                        data-layanan="{{ $item->jenis_layanan ?? '' }}"
+                                        data-alamat="{{ $item->alamat ?? '' }}"
+                                        data-status="{{ $item->status ?? 'Menunggu' }}"
+                                    >
+                                        <i class="bi bi-pencil-square"></i> Edit
+                                    </button>
+                                </td>
+
+                            </tr>
+
+                        @empty
+
+                            <tr>
+                                <td colspan="11">
+                                    <div class="empty-state">
+                                        <i class="bi bi-inbox"></i>
+                                        <h6 class="fw-bold">Data tidak ditemukan</h6>
+                                        <p class="mb-0 small">
+                                            Belum ada data impor atau data tidak sesuai filter.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        @endforelse
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </form>
+        </div>
+
+        {{-- MODAL EDIT & KONFIRMASI DI TENGAH LAYAR --}}
+        <div class="modal fade" id="modalEditImpor" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form id="formEditImpor" method="POST" action="">
+                        @csrf
+                        @method('PUT')
+
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold">Edit & Konfirmasi Data Impor</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label for="editTanggal" class="form-label small fw-semibold">Tanggal</label>
+                                <input type="date" name="tanggal" id="editTanggal" class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editNik" class="form-label small fw-semibold">NIK (16 Digit)</label>
+                                <input type="text" name="nik" id="editNik" class="form-control" maxlength="16">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editNamaKk" class="form-label small fw-semibold">Nama Kepala Keluarga</label>
+                                <input type="text" name="nama_kepala_keluarga" id="editNamaKk" class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editLayanan" class="form-label small fw-semibold">Program / Jenis Layanan</label>
+                                <input type="text" name="jenis_layanan" id="editLayanan" class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editAlamat" class="form-label small fw-semibold">Alamat</label>
+                                <textarea name="alamat" id="editAlamat" rows="2" class="form-control"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editStatus" class="form-label small fw-semibold">Status</label>
+                                <select name="status" id="editStatus" class="form-select">
+                                    <option value="Menunggu">Menunggu</option>
+                                    <option value="Disetujui">Disetujui</option>
+                                    <option value="Ditolak">Ditolak</option>
+                                </select>
+                            </div>
+
+                            <div class="alert alert-light border small mb-0">
+                                Klik <strong>Ya, Simpan Perubahan</strong> untuk langsung memperbarui data ini.
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg"></i> Ya, Simpan Perubahan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
 
         {{-- FORM HAPUS --}}
         <form action="{{ route('impor.delete') }}"
@@ -483,6 +604,33 @@
 
     checkboxes.forEach(function (checkbox) {
         checkbox.addEventListener('change', updatePilihan);
+    });
+
+    // EDIT DATA IMPOR DENGAN MODAL TENGAH (EVENT DELEGATION)
+    const modalEditEl = document.getElementById('modalEditImpor');
+    const modalEdit = new bootstrap.Modal(modalEditEl);
+    const formEditImpor = document.getElementById('formEditImpor');
+
+    const editTanggal = document.getElementById('editTanggal');
+    const editNik = document.getElementById('editNik');
+    const editNamaKk = document.getElementById('editNamaKk');
+    const editLayanan = document.getElementById('editLayanan');
+    const editAlamat = document.getElementById('editAlamat');
+    const editStatus = document.getElementById('editStatus');
+
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.btn-edit-impor');
+        if (!btn) return;
+
+        formEditImpor.action = btn.dataset.action;
+        editTanggal.value = btn.dataset.tanggal ?? '';
+        editNik.value = btn.dataset.nik ?? '';
+        editNamaKk.value = btn.dataset.namaKk ?? '';
+        editLayanan.value = btn.dataset.layanan ?? '';
+        editAlamat.value = btn.dataset.alamat ?? '';
+        editStatus.value = btn.dataset.status || 'Menunggu';
+
+        modalEdit.show();
     });
 
     // PINDAHKAN DATA

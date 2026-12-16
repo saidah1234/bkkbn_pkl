@@ -208,6 +208,7 @@ class BkkbnPortalController extends Controller
 
         if ($user->role === 'admin') {
 
+            // PENCARIAN
             if ($request->filled('search')) {
                 $search = $request->search;
 
@@ -219,18 +220,22 @@ class BkkbnPortalController extends Controller
                 });
             }
 
+            // FILTER TANGGAL
             if ($request->filled('tanggal')) {
                 $query->whereDate('created_at', $request->tanggal);
             }
 
+            // FILTER STATUS
             if ($request->filled('status')) {
                 $query->where('status', $request->status);
             }
 
+            // FILTER PROGRAM
             if ($request->filled('program')) {
                 $query->where('jenis_layanan', $request->program);
             }
 
+            // PENGURUTAN
             $sortNama = in_array($request->sort_nama, ['asc', 'desc'])
                 ? $request->sort_nama
                 : 'asc';
@@ -243,13 +248,22 @@ class BkkbnPortalController extends Controller
                 ->orderBy('nama_kepala_keluarga', $sortNama);
 
         } else {
-            $query->where('user_id', $user->id)
-                ->latest();
+
+            $query->where('user_id', $user->id)->latest();
+
         }
 
         $items = $query->get();
 
-        // Statistik dashboard admin
+        // JIKA REQUEST AJAX, KIRIM TABEL SAJA
+        if ($request->ajax()) {
+            return view('partials.tabel-pendaftaran', compact(
+                'user',
+                'items'
+            ));
+        }
+
+        // STATISTIK DASHBOARD
         $totalAnggota = Pendaftaran::count();
 
         $totalMenunggu = Pendaftaran::where('status', 'Menunggu')->count();
@@ -297,6 +311,38 @@ class BkkbnPortalController extends Controller
 
         return redirect()->route('halaman.tengah')
             ->with('success', 'Pendaftaran berhasil dikirim!');
+    }
+
+
+    // =========================
+    // UPDATE DATA PENDAFTARAN (ADMIN)
+    // =========================
+
+    public function updatePendaftaran(Request $request, Pendaftaran $pendaftaran)
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'nik' => ['required', 'digits:16', 'unique:pendaftarans,nik,' . $pendaftaran->id],
+            'nama_kepala_keluarga' => ['required', 'string', 'max:255'],
+            'jenis_layanan' => ['required', 'string', 'max:255'],
+            'alamat' => ['required', 'string'],
+            'status' => ['required', 'in:Menunggu,Disetujui,Ditolak'],
+        ]);
+
+        $pendaftaran->update([
+            'nik' => trim($validated['nik']),
+            'nama_kepala_keluarga' => trim($validated['nama_kepala_keluarga']),
+            'jenis_layanan' => trim($validated['jenis_layanan']),
+            'alamat' => trim($validated['alamat']),
+            'status' => $validated['status'],
+        ]);
+
+        return redirect()
+            ->route('halaman.tengah')
+            ->with('success', 'Data pendaftaran berhasil diperbarui.');
     }
 
 
@@ -391,6 +437,9 @@ class BkkbnPortalController extends Controller
             $namaFile = $request->file('file')->getClientOriginalName();
 
             $nikDalamFile = [];
+            $berhasil = 0;
+            $gagal = 0;
+            $laporanGagal = [];
             $isFirstRow = true;
 
             DB::transaction(function () use (
@@ -398,9 +447,12 @@ class BkkbnPortalController extends Controller
                 $batchId,
                 $namaFile,
                 &$nikDalamFile,
+                &$berhasil,
+                &$gagal,
+                &$laporanGagal,
                 &$isFirstRow
             ) {
-                foreach ($rows as $row) {
+                foreach ($rows as $index => $row) {
                     $tanggalAsli = $row[1] ?? null;
                     $nik = trim((string) ($row[2] ?? ''));
                     $nama = trim((string) ($row[3] ?? ''));
@@ -408,7 +460,6 @@ class BkkbnPortalController extends Controller
                     $alamat = trim((string) ($row[5] ?? ''));
                     $statusAsli = trim((string) ($row[6] ?? ''));
 
-                    // Lewati baris pertama jika merupakan header kolom
                     if ($isFirstRow) {
                         $isFirstRow = false;
 
@@ -420,7 +471,6 @@ class BkkbnPortalController extends Controller
                         }
                     }
 
-                    // Lewati baris yang benar-benar kosong
                     if (
                         $tanggalAsli === null &&
                         $nik === '' &&
@@ -441,8 +491,6 @@ class BkkbnPortalController extends Controller
                     ];
 
                     $statusKey = strtolower($statusAsli);
-                    $statusFinal = $statusMapping[$statusKey] ?? null;
-
                     $masalah = [];
 
                     if (!preg_match('/^\d{16}$/', $nik)) {
@@ -465,8 +513,8 @@ class BkkbnPortalController extends Controller
                         $masalah[] = 'Tanggal tidak valid.';
                     }
 
-                    if (!$statusFinal) {
-                        $masalah[] = 'Status harus Menunggu, Disetujui, atau Ditolak.';
+                    if (!isset($statusMapping[$statusKey])) {
+                        $masalah[] = 'Status tidak valid.';
                     }
 
                     if ($nik !== '' && in_array($nik, $nikDalamFile, true)) {
@@ -481,38 +529,53 @@ class BkkbnPortalController extends Controller
                         $nikDalamFile[] = $nik;
                     }
 
+                    if (!empty($masalah)) {
+                        $gagal++;
+
+                        $laporanGagal[] = [
+                            'baris' => $index + 3,
+                            'nik' => $nik ?: '-',
+                            'nama' => $nama ?: '-',
+                            'alasan' => implode(' ', $masalah),
+                        ];
+
+                        continue;
+                    }
+
                     DataImpor::create([
                         'user_id' => Auth::id(),
                         'batch_id' => $batchId,
                         'nama_file' => $namaFile,
                         'tanggal' => $tanggal,
-                        'nik' => $nik !== '' ? $nik : null,
-                        'nama_kepala_keluarga' => $nama !== '' ? $nama : null,
-                        'jenis_layanan' => $layanan !== '' ? $layanan : null,
-                        'alamat' => $alamat !== '' ? $alamat : null,
-                        'status' => $statusFinal ?? 'Menunggu',
-                        'is_valid' => count($masalah) === 0,
-                        'keterangan' => count($masalah) === 0
-                            ? 'Data siap dipindahkan.'
-                            : implode(' ', $masalah),
+                        'nik' => $nik,
+                        'nama_kepala_keluarga' => $nama,
+                        'jenis_layanan' => $layanan,
+                        'alamat' => $alamat,
+                        'status' => $statusMapping[$statusKey],
+                        'is_valid' => true,
+                        'keterangan' => 'Data siap dipindahkan.',
                     ]);
+
+                    $berhasil++;
                 }
             });
 
             return redirect()->route('impor.data')
-                ->with('success', 'File berhasil dibaca. Periksa data sebelum memasukkannya ke Data Utama.');
+                ->with('success', "Impor selesai. {$berhasil} data berhasil disimpan, {$gagal} data gagal.")
+                ->with('laporanGagal', $laporanGagal);
 
         } catch (\Throwable $e) {
             report($e);
 
             return back()->withErrors([
-                'file' => 'File gagal diproses: ' . $e->getMessage(),
+                'file' => 'File gagal diproses. Periksa format dan isi Excel.',
             ]);
 
         } finally {
             Storage::disk('local')->delete($path);
         }
     }
+
 
     // =========================
     // KONVERSI TANGGAL EXCEL
@@ -579,13 +642,10 @@ class BkkbnPortalController extends Controller
             abort(403);
         }
 
-        // Query utama data impor
+        // QUERY DATA IMPOR
         $query = DataImpor::query();
 
-        // =========================
         // PENCARIAN
-        // =========================
-
         if ($request->filled('search')) {
             $search = trim($request->search);
 
@@ -597,10 +657,7 @@ class BkkbnPortalController extends Controller
             });
         }
 
-        // =========================
         // FILTER TANGGAL
-        // =========================
-
         if ($request->filled('tanggal')) {
             $request->validate([
                 'tanggal' => 'date',
@@ -609,10 +666,7 @@ class BkkbnPortalController extends Controller
             $query->whereDate('tanggal', $request->tanggal);
         }
 
-        // =========================
         // FILTER STATUS
-        // =========================
-
         if ($request->filled('status')) {
             $request->validate([
                 'status' => 'in:Menunggu,Disetujui,Ditolak',
@@ -621,15 +675,8 @@ class BkkbnPortalController extends Controller
             $query->where('status', $request->status);
         }
 
-        // =========================
         // FILTER VALIDASI
-        // =========================
-
         if ($request->filled('validasi')) {
-            $request->validate([
-                'validasi' => 'in:valid,bermasalah',
-            ]);
-
             if ($request->validasi === 'valid') {
                 $query->where('is_valid', true);
             } elseif ($request->validasi === 'bermasalah') {
@@ -637,10 +684,7 @@ class BkkbnPortalController extends Controller
             }
         }
 
-        // =========================
-        // SORTING TANGGAL
-        // =========================
-
+        // PENGURUTAN TANGGAL
         $sortTanggal = in_array($request->sort_tanggal, ['asc', 'desc'])
             ? $request->sort_tanggal
             : 'desc';
@@ -648,24 +692,24 @@ class BkkbnPortalController extends Controller
         $query->orderBy('tanggal', $sortTanggal)
             ->orderBy('id', $sortTanggal);
 
-        // =========================
         // PAGINATION
-        // =========================
-
         $dataImpor = $query->paginate(50)->withQueryString();
 
-        // =========================
-        // STATISTIK
-        // =========================
+        // JIKA REQUEST AJAX, KIRIM TABEL SAJA
+        if ($request->ajax()) {
+            return view('partials.tabel-data-impor', compact(
+                'dataImpor'
+            ));
+        }
 
-        // Statistik tetap menghitung seluruh data,
-        // bukan hanya hasil pencarian atau filter.
+        // STATISTIK
         $totalDataImpor = DataImpor::count();
 
         $totalValid = DataImpor::where('is_valid', true)->count();
 
         $totalBermasalah = DataImpor::where('is_valid', false)->count();
 
+        // TAMPILKAN HALAMAN UTAMA
         return view('data-impor', compact(
             'dataImpor',
             'totalDataImpor',
@@ -779,6 +823,87 @@ class BkkbnPortalController extends Controller
 
         return redirect()->route('impor.data')
             ->with('success', "{$jumlah} data sementara berhasil dihapus.");
+    }
+
+
+    // =========================
+    // UPDATE DATA IMPOR
+    // =========================
+
+    public function updateDataImpor(Request $request, $id)
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'tanggal' => ['nullable', 'date'],
+            'nik' => ['nullable', 'string', 'max:30'],
+            'nama_kepala_keluarga' => ['nullable', 'string', 'max:255'],
+            'jenis_layanan' => ['nullable', 'string', 'max:255'],
+            'alamat' => ['nullable', 'string'],
+            'status' => ['required', 'in:Menunggu,Disetujui,Ditolak'],
+        ]);
+
+        $data = DataImpor::findOrFail($id);
+
+        $nik = trim((string) ($validated['nik'] ?? ''));
+        $nama = trim((string) ($validated['nama_kepala_keluarga'] ?? ''));
+        $layanan = trim((string) ($validated['jenis_layanan'] ?? ''));
+        $alamat = trim((string) ($validated['alamat'] ?? ''));
+        $status = $validated['status'];
+        $tanggal = !empty($validated['tanggal'])
+            ? Carbon::parse($validated['tanggal'])
+            : $data->tanggal;
+
+        $masalah = [];
+
+        if (!preg_match('/^\d{16}$/', $nik)) {
+            $masalah[] = 'NIK harus terdiri dari 16 digit.';
+        }
+
+        if ($nama === '') {
+            $masalah[] = 'Nama kepala keluarga wajib diisi.';
+        }
+
+        if ($layanan === '') {
+            $masalah[] = 'Jenis layanan wajib diisi.';
+        }
+
+        if ($alamat === '') {
+            $masalah[] = 'Alamat wajib diisi.';
+        }
+
+        if (!$tanggal) {
+            $masalah[] = 'Tanggal tidak valid.';
+        }
+
+        if ($nik !== '' && DataImpor::where('id', '!=', $data->id)->where('nik', $nik)->exists()) {
+            $masalah[] = 'NIK duplikat di Data Impor.';
+        }
+
+        if ($nik !== '' && Pendaftaran::where('nik', $nik)->exists()) {
+            $masalah[] = 'NIK sudah ada di Data Utama.';
+        }
+
+        $isValid = count($masalah) === 0;
+
+        $data->update([
+            'tanggal' => $tanggal,
+            'nik' => $nik !== '' ? $nik : null,
+            'nama_kepala_keluarga' => $nama !== '' ? $nama : null,
+            'jenis_layanan' => $layanan !== '' ? $layanan : null,
+            'alamat' => $alamat !== '' ? $alamat : null,
+            'status' => $status,
+            'is_valid' => $isValid,
+            'keterangan' => $isValid
+                ? 'Data siap dipindahkan.'
+                : implode(' ', $masalah),
+        ]);
+
+        return redirect()
+            ->route('impor.data')
+            ->with('success', 'Data impor berhasil diperbarui.');
     }
 
 

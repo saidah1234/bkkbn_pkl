@@ -34,6 +34,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/pendaftaran', [BkkbnPortalController::class, 'storePendaftaran'])
         ->name('pendaftaran.store');
 
+    // UPDATE DATA PENDAFTARAN (ADMIN)
+    Route::put('/admin/pendaftaran/{pendaftaran}', [BkkbnPortalController::class, 'updatePendaftaran'])
+        ->name('pendaftaran.update');
+
     // UPDATE STATUS
     Route::patch('/pendaftaran/{pendaftaran}/status', [BkkbnPortalController::class, 'updateStatus'])
         ->name('pendaftaran.status');
@@ -53,6 +57,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/data-impor', [BkkbnPortalController::class, 'showDataImpor'])
         ->name('impor.data');
 
+    // UPDATE DATA IMPOR
+    Route::put('/admin/data-impor/{id}', [BkkbnPortalController::class, 'updateDataImpor'])
+        ->name('data-impor.update');
+
     // PINDAHKAN DATA TERPILIH
     Route::post('/admin/data-impor/pindahkan', [BkkbnPortalController::class, 'confirmImport'])
         ->name('impor.confirm');
@@ -65,7 +73,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/keluar', [BkkbnPortalController::class, 'keluar'])
         ->name('keluar');
 
-// HALAMAN AKHIR
-Route::get('/akhir', [BkkbnPortalController::class, 'akhir'])
-    ->name('halaman.akhir');
+    // HALAMAN AKHIR
+    Route::get('/akhir', [BkkbnPortalController::class, 'akhir'])
+        ->name('halaman.akhir');
 });
