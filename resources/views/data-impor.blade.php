@@ -8,8 +8,33 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+
+    <style>
+        #areaTabel {
+            position: relative;
+            min-height: 200px;
+        }
+
+        #loaderTabel {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        #loaderTabel.active {
+            display: flex;
+        }
+
+        .invalid-row {
+            background-color: #fff1f1;
+        }
+    </style>
 </head>
 
 <body>
@@ -21,7 +46,7 @@
         <a href="{{ route('halaman.tengah') }}" class="navbar-brand mb-0">
             <img
                 src="{{ asset('images/bkkbn1.png') }}"
-                alt="Logo Kementerian Kependudukan dan Pembangunan Keluarga BKKBN"
+                alt="Logo BKKBN"
                 class="navbar-logo"
             >
         </a>
@@ -53,14 +78,19 @@
 
     {{-- HEADER --}}
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
         <div>
-            <h4 class="page-title fw-bold mb-1">Preview Data Impor</h4>
+            <h4 class="page-title fw-bold mb-1">
+                Preview Data Impor
+            </h4>
+
             <p class="subtitle mb-0">
                 Periksa dan validasi data sebelum dimasukkan ke data utama.
             </p>
         </div>
 
         <div class="d-flex flex-wrap gap-2">
+
             <a href="{{ asset('templates/template_data_impor.xlsx') }}"
                class="btn btn-success"
                download>
@@ -72,6 +102,7 @@
                 <i class="bi bi-plus-circle"></i>
                 Upload Excel
             </a>
+
         </div>
     </div>
 
@@ -95,6 +126,7 @@
     @if($errors->any())
         <div class="alert alert-danger rounded-3">
             <strong>Terjadi kesalahan:</strong>
+
             <ul class="mb-0 mt-2">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -167,12 +199,17 @@
             Pencarian dan Filter Data
         </div>
 
-        <form action="{{ route('impor.data') }}" method="GET" id="filterForm">
+        <form action="{{ route('impor.data') }}"
+              method="GET"
+              id="filterForm">
 
             <div class="row g-3">
 
                 <div class="col-lg-4 col-md-6">
-                    <label class="form-label small fw-semibold">Pencarian</label>
+                    <label class="form-label small fw-semibold">
+                        Pencarian
+                    </label>
+
                     <input
                         type="text"
                         name="search"
@@ -184,7 +221,10 @@
                 </div>
 
                 <div class="col-lg-2 col-md-6">
-                    <label class="form-label small fw-semibold">Tanggal</label>
+                    <label class="form-label small fw-semibold">
+                        Tanggal
+                    </label>
+
                     <input
                         type="date"
                         name="tanggal"
@@ -194,229 +234,96 @@
                 </div>
 
                 <div class="col-lg-2 col-md-4">
-                    <label class="form-label small fw-semibold">Status</label>
+                    <label class="form-label small fw-semibold">
+                        Status
+                    </label>
+
                     <select name="status" class="form-select auto-filter">
                         <option value="">Semua Status</option>
-                        <option value="Menunggu" {{ request('status') == 'Menunggu' ? 'selected' : '' }}>Menunggu</option>
-                        <option value="Disetujui" {{ request('status') == 'Disetujui' ? 'selected' : '' }}>Disetujui</option>
-                        <option value="Ditolak" {{ request('status') == 'Ditolak' ? 'selected' : '' }}>Ditolak</option>
+
+                        <option value="Menunggu" @selected(request('status') == 'Menunggu')>
+                            Menunggu
+                        </option>
+
+                        <option value="Disetujui" @selected(request('status') == 'Disetujui')>
+                            Disetujui
+                        </option>
+
+                        <option value="Ditolak" @selected(request('status') == 'Ditolak')>
+                            Ditolak
+                        </option>
                     </select>
                 </div>
 
                 <div class="col-lg-2 col-md-4">
-                    <label class="form-label small fw-semibold">Validasi</label>
+                    <label class="form-label small fw-semibold">
+                        Validasi
+                    </label>
+
                     <select name="validasi" class="form-select auto-filter">
                         <option value="">Semua Data</option>
-                        <option value="valid" {{ request('validasi') == 'valid' ? 'selected' : '' }}>Valid</option>
-                        <option value="bermasalah" {{ request('validasi') == 'bermasalah' ? 'selected' : '' }}>Bermasalah</option>
+
+                        <option value="valid" @selected(request('validasi') == 'valid')>
+                            Valid
+                        </option>
+
+                        <option value="bermasalah" @selected(request('validasi') == 'bermasalah')>
+                            Bermasalah
+                        </option>
                     </select>
                 </div>
 
                 <div class="col-lg-2 col-md-4">
-                    <label class="form-label small fw-semibold">Urutan Tanggal</label>
+                    <label class="form-label small fw-semibold">
+                        Urutan Tanggal
+                    </label>
+
                     <select name="sort_tanggal" class="form-select auto-filter">
-                        <option value="desc" {{ request('sort_tanggal', 'desc') == 'desc' ? 'selected' : '' }}>Terbaru</option>
-                        <option value="asc" {{ request('sort_tanggal') == 'asc' ? 'selected' : '' }}>Terlama</option>
+                        <option value="desc" @selected(request('sort_tanggal', 'desc') == 'desc')>
+                            Terbaru
+                        </option>
+
+                        <option value="asc" @selected(request('sort_tanggal') == 'asc')>
+                            Terlama
+                        </option>
                     </select>
                 </div>
 
             </div>
 
             <div class="d-flex justify-content-end gap-2 mt-3">
-                <a href="{{ route('impor.data') }}" class="btn btn-outline-secondary">
+
+                <button type="button" id="resetFilter" class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-counterclockwise"></i>
                     Reset Filter
-                </a>
+                </button>
 
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-search"></i>
                     Cari Data
                 </button>
+
             </div>
 
         </form>
     </div>
 
-    {{-- TABEL DATA --}}
-    <div class="main-card">
+    {{-- AREA TABEL --}}
+    <div id="areaTabel">
 
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-
-            <div>
-                <h5 class="fw-bold mb-1">Daftar Data Impor</h5>
-                <small class="text-muted">
-                    Menampilkan
-                    {{ $dataImpor->firstItem() ?? 0 }} -
-                    {{ $dataImpor->lastItem() ?? 0 }}
-                    dari {{ $dataImpor->total() }} data
-                </small>
+        {{-- LOADER --}}
+        <div id="loaderTabel">
+            <div class="text-center">
+                <div class="spinner-border text-primary" role="status"></div>
+                <div class="small text-muted mt-2">
+                    Memuat data...
+                </div>
             </div>
-
-            <div class="d-flex flex-wrap gap-2 align-items-center">
-                <span class="small text-muted">
-                    Dipilih: <strong id="jumlahDipilih">0</strong>
-                </span>
-
-                <button type="button"
-                        class="btn btn-success"
-                        id="btnPindah"
-                        disabled
-                        onclick="konfirmasiPindah()">
-                    <i class="bi bi-database-add"></i>
-                    Pindahkan ke Data Utama
-                </button>
-
-                <button type="button"
-                        class="btn btn-danger"
-                        id="btnHapus"
-                        disabled
-                        onclick="konfirmasiHapus()">
-                    <i class="bi bi-trash"></i>
-                    Hapus
-                </button>
-            </div>
-
         </div>
 
-        {{-- FORM PINDAH --}}
-        <form action="{{ route('impor.confirm') }}"
-              method="POST"
-              id="formPindah">
-
-            @csrf
-
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-
-                    <thead>
-                        <tr>
-                            <th width="45">
-                                <input type="checkbox" class="form-check-input" id="pilihSemua">
-                            </th>
-                            <th>Nama File</th>
-                            <th>Tanggal</th>
-                            <th>NIK</th>
-                            <th>Kepala Keluarga</th>
-                            <th>Program</th>
-                            <th>Alamat</th>
-                            <th>Status</th>
-                            <th>Validasi</th>
-                            <th>Keterangan</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                    @forelse($dataImpor as $item)
-
-                        <tr class="{{ !$item->is_valid ? 'invalid-row' : '' }}">
-
-                            <td>
-                                @if($item->is_valid)
-                                    <input type="checkbox"
-                                           class="form-check-input data-checkbox"
-                                           name="data_ids[]"
-                                           value="{{ $item->id }}">
-                                @else
-                                    <input type="checkbox"
-                                           class="form-check-input"
-                                           disabled>
-                                @endif
-                            </td>
-
-                            <td>
-                                <span class="fw-semibold">
-                                    {{ $item->nama_file ?? '-' }}
-                                </span>
-                            </td>
-
-                            <td>
-                                {{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('d/m/Y') : '-' }}
-                            </td>
-
-                            <td>{{ $item->nik ?? '-' }}</td>
-                            <td>{{ $item->nama_kepala_keluarga ?? '-' }}</td>
-                            <td>{{ $item->jenis_layanan ?? '-' }}</td>
-                            <td>{{ $item->alamat ?? '-' }}</td>
-
-                            <td>
-                                @if($item->status == 'Menunggu')
-                                    <span class="badge badge-menunggu">Menunggu</span>
-                                @elseif($item->status == 'Disetujui')
-                                    <span class="badge badge-disetujui">Disetujui</span>
-                                @elseif($item->status == 'Ditolak')
-                                    <span class="badge badge-ditolak">Ditolak</span>
-                                @else
-                                    <span class="badge bg-secondary">{{ $item->status ?? '-' }}</span>
-                                @endif
-                            </td>
-
-                            <td>
-                                @if($item->is_valid)
-                                    <span class="badge badge-valid">
-                                        <i class="bi bi-check-circle"></i> Valid
-                                    </span>
-                                @else
-                                    <span class="badge badge-invalid">
-                                        <i class="bi bi-x-circle"></i> Bermasalah
-                                    </span>
-                                @endif
-                            </td>
-
-                            <td>
-                                @if($item->keterangan)
-                                    <span class="text-danger">{{ $item->keterangan }}</span>
-                                @else
-                                    <span class="text-muted">-</span>
-                                @endif
-                            </td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-                            <td colspan="10">
-                                <div class="empty-state">
-                                    <i class="bi bi-inbox"></i>
-                                    <h6 class="fw-bold">Data tidak ditemukan</h6>
-                                    <p class="mb-0 small">
-                                        Belum ada data impor atau data tidak sesuai filter.
-                                    </p>
-                                </div>
-                            </td>
-                        </tr>
-
-                    @endforelse
-
-                    </tbody>
-                </table>
-            </div>
-
-        </form>
-
-        {{-- FORM HAPUS --}}
-        <form action="{{ route('impor.delete') }}"
-              method="POST"
-              id="formHapus">
-
-            @csrf
-            @method('DELETE')
-
-            <div id="hapusIds"></div>
-
-        </form>
-
-        {{-- PAGINATION --}}
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4">
-
-            <small class="text-muted">
-                Halaman {{ $dataImpor->currentPage() }}
-                dari {{ $dataImpor->lastPage() }}
-            </small>
-
-            {{ $dataImpor->links() }}
-
+        {{-- ISI TABEL --}}
+        <div id="isiTabel">
+            @include('partials.tabel-data-impor')
         </div>
 
     </div>
@@ -425,69 +332,178 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+@if(auth()->user()->role === 'admin')
 <script>
-    // PENCARIAN OTOMATIS
-    let searchTimer;
+    const filterForm = document.getElementById('filterForm');
+    const isiTabel = document.getElementById('isiTabel');
+    const loaderTabel = document.getElementById('loaderTabel');
 
-    const searchInput = document.getElementById('searchInput');
+    let searchTimer = null;
+    let requestController = null;
 
-    searchInput.addEventListener('input', function () {
-        clearTimeout(searchTimer);
+    // MEMUAT TABEL TANPA RELOAD
+    async function muatTabel(urlTambahan = null) {
 
-        searchTimer = setTimeout(function () {
-            document.getElementById('filterForm').submit();
-        }, 500);
-    });
+        if (requestController) {
+            requestController.abort();
+        }
 
-    // FILTER OTOMATIS
-    document.querySelectorAll('.auto-filter').forEach(function (filter) {
-        filter.addEventListener('change', function () {
-            document.getElementById('filterForm').submit();
-        });
-    });
+        requestController = new AbortController();
 
-    // CHECKBOX
-    const pilihSemua = document.getElementById('pilihSemua');
-    const checkboxes = document.querySelectorAll('.data-checkbox');
+        const controllerSaatIni = requestController;
 
-    const jumlahDipilih = document.getElementById('jumlahDipilih');
-    const btnPindah = document.getElementById('btnPindah');
-    const btnHapus = document.getElementById('btnHapus');
+        let url;
 
-    function updatePilihan() {
-        const jumlah = document.querySelectorAll('.data-checkbox:checked').length;
+        if (urlTambahan) {
+            url = urlTambahan;
+        } else {
+            const formData = new FormData(filterForm);
+            const params = new URLSearchParams(formData);
 
-        jumlahDipilih.textContent = jumlah;
+            url = filterForm.action + '?' + params.toString();
+        }
 
-        btnPindah.disabled = jumlah === 0;
-        btnHapus.disabled = jumlah === 0;
+        loaderTabel.classList.add('active');
 
-        if (pilihSemua) {
-            pilihSemua.checked =
-                checkboxes.length > 0 &&
-                document.querySelectorAll('.data-checkbox:checked').length === checkboxes.length;
+        try {
 
-            pilihSemua.indeterminate =
-                jumlah > 0 && jumlah < checkboxes.length;
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'text/html'
+                },
+                signal: controllerSaatIni.signal
+            });
+
+            if (!response.ok) {
+                throw new Error('Gagal memuat data.');
+            }
+
+            const html = await response.text();
+
+            isiTabel.innerHTML = html;
+
+            window.history.replaceState({}, '', url);
+
+            updatePilihan();
+
+        } catch (error) {
+
+            if (error.name !== 'AbortError') {
+                console.error(error);
+                alert('Terjadi kesalahan saat memuat data.');
+            }
+
+        } finally {
+
+            if (requestController === controllerSaatIni) {
+                loaderTabel.classList.remove('active');
+            }
+
         }
     }
 
-    if (pilihSemua) {
-        pilihSemua.addEventListener('change', function () {
-            checkboxes.forEach(function (checkbox) {
-                checkbox.checked = pilihSemua.checked;
+    // PENCARIAN OTOMATIS
+    const searchInput = document.getElementById('searchInput');
+
+    searchInput.addEventListener('input', function() {
+
+        clearTimeout(searchTimer);
+
+        searchTimer = setTimeout(function() {
+            muatTabel();
+        }, 500);
+
+    });
+
+    // FILTER OTOMATIS
+    document.querySelectorAll('.auto-filter').forEach(function(filter) {
+
+        filter.addEventListener('change', function() {
+            muatTabel();
+        });
+
+    });
+
+    // SUBMIT FORM FILTER
+    filterForm.addEventListener('submit', function(event) {
+
+        event.preventDefault();
+
+        clearTimeout(searchTimer);
+
+        muatTabel();
+
+    });
+
+    // RESET FILTER
+    document.getElementById('resetFilter').addEventListener('click', function() {
+
+        filterForm.querySelector('[name="search"]').value = '';
+        filterForm.querySelector('[name="tanggal"]').value = '';
+        filterForm.querySelector('[name="status"]').value = '';
+        filterForm.querySelector('[name="validasi"]').value = '';
+        filterForm.querySelector('[name="sort_tanggal"]').value = 'desc';
+
+        clearTimeout(searchTimer);
+
+        muatTabel();
+
+    });
+
+    // UPDATE CHECKBOX
+    function updatePilihan() {
+
+        const checkboxes = document.querySelectorAll('.data-checkbox');
+        const terpilih = document.querySelectorAll('.data-checkbox:checked');
+
+        const pilihSemua = document.getElementById('pilihSemua');
+        const jumlahDipilih = document.getElementById('jumlahDipilih');
+        const btnPindah = document.getElementById('btnPindah');
+        const btnHapus = document.getElementById('btnHapus');
+
+        if (!jumlahDipilih) return;
+
+        jumlahDipilih.textContent = terpilih.length;
+
+        btnPindah.disabled = terpilih.length === 0;
+        btnHapus.disabled = terpilih.length === 0;
+
+        if (pilihSemua) {
+
+            pilihSemua.checked =
+                checkboxes.length > 0 &&
+                terpilih.length === checkboxes.length;
+
+            pilihSemua.indeterminate =
+                terpilih.length > 0 &&
+                terpilih.length < checkboxes.length;
+
+        }
+    }
+
+    // EVENT CHECKBOX MENGGUNAKAN DELEGASI
+    document.addEventListener('change', function(event) {
+
+        if (event.target.id === 'pilihSemua') {
+
+            document.querySelectorAll('.data-checkbox').forEach(function(checkbox) {
+                checkbox.checked = event.target.checked;
             });
 
             updatePilihan();
-        });
-    }
+        }
 
-    checkboxes.forEach(function (checkbox) {
-        checkbox.addEventListener('change', updatePilihan);
+        if (event.target.classList.contains('data-checkbox')) {
+            updatePilihan();
+        }
+
     });
 
     // PINDAHKAN DATA
     function konfirmasiPindah() {
+
         const jumlah = document.querySelectorAll('.data-checkbox:checked').length;
 
         if (jumlah === 0) {
@@ -502,6 +518,7 @@
 
     // HAPUS DATA
     function konfirmasiHapus() {
+
         const terpilih = document.querySelectorAll('.data-checkbox:checked');
 
         if (terpilih.length === 0) {
@@ -514,9 +531,11 @@
         }
 
         const container = document.getElementById('hapusIds');
+
         container.innerHTML = '';
 
-        terpilih.forEach(function (checkbox) {
+        terpilih.forEach(function(checkbox) {
+
             const input = document.createElement('input');
 
             input.type = 'hidden';
@@ -524,13 +543,28 @@
             input.value = checkbox.value;
 
             container.appendChild(input);
+
         });
 
         document.getElementById('formHapus').submit();
     }
 
+    // PAGINATION TANPA RELOAD
+    document.addEventListener('click', function(event) {
+
+        const link = event.target.closest('#isiTabel .pagination a');
+
+        if (!link) return;
+
+        event.preventDefault();
+
+        muatTabel(link.href);
+
+    });
+
     updatePilihan();
 </script>
+@endif
 
 </body>
 </html>

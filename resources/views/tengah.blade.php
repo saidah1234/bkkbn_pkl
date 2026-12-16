@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,19 +8,19 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
 </head>
 
 <body>
 
+{{-- NAVBAR --}}
 <nav class="navbar navbar-light pastel-nav shadow-sm mb-4">
     <div class="container d-flex justify-content-between align-items-center">
 
         <a href="{{ route('halaman.tengah') }}" class="navbar-brand mb-0">
             <img
                 src="{{ asset('images/bkkbn1.png') }}"
-                alt="Logo Kementerian Kependudukan dan Pembangunan Keluarga BKKBN"
+                alt="Logo BKKBN"
                 class="navbar-logo"
             >
         </a>
@@ -41,9 +42,12 @@
     </div>
 </nav>
 
+
 <div class="container pb-5">
 
+    {{-- SAMBUTAN --}}
     <div class="shadow-sm card-soft p-4 mb-4">
+
         <h3 class="fw-bold pastel-title mb-1">
             Selamat Datang di BKKBN
         </h3>
@@ -52,7 +56,9 @@
             Halo, <strong>{{ $user->name }}</strong>
             ({{ strtoupper($user->role) }}).
         </p>
+
     </div>
+
 
     {{-- NOTIFIKASI --}}
     @if(session('success'))
@@ -77,6 +83,7 @@
         </div>
     @endif
 
+
     {{-- DASHBOARD ADMIN --}}
     @if($user->role === 'admin')
 
@@ -95,10 +102,13 @@
 
             <div class="row g-3">
 
+                {{-- TOTAL ANGGOTA --}}
                 <div class="col-6 col-lg-3">
                     <div class="stat-card">
+
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="stat-label fw-semibold">Total Anggota</span>
+
                             <div class="stat-icon icon-blue">
                                 <i class="bi bi-people-fill"></i>
                             </div>
@@ -111,13 +121,18 @@
                         <div class="stat-label">
                             Seluruh data pendaftaran
                         </div>
+
                     </div>
                 </div>
 
+
+                {{-- MENUNGGU --}}
                 <div class="col-6 col-lg-3">
                     <div class="stat-card">
+
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="stat-label fw-semibold">Menunggu</span>
+
                             <div class="stat-icon icon-yellow">
                                 <i class="bi bi-clock-history"></i>
                             </div>
@@ -130,13 +145,18 @@
                         <div class="stat-label">
                             Menunggu pemeriksaan
                         </div>
+
                     </div>
                 </div>
 
+
+                {{-- DISETUJUI --}}
                 <div class="col-6 col-lg-3">
                     <div class="stat-card">
+
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="stat-label fw-semibold">Disetujui</span>
+
                             <div class="stat-icon icon-green">
                                 <i class="bi bi-check-circle-fill"></i>
                             </div>
@@ -149,13 +169,18 @@
                         <div class="stat-label">
                             Pendaftaran diterima
                         </div>
+
                     </div>
                 </div>
 
+
+                {{-- DITOLAK --}}
                 <div class="col-6 col-lg-3">
                     <div class="stat-card">
+
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="stat-label fw-semibold">Ditolak</span>
+
                             <div class="stat-icon icon-red">
                                 <i class="bi bi-x-circle-fill"></i>
                             </div>
@@ -168,6 +193,7 @@
                         <div class="stat-label">
                             Pendaftaran ditolak
                         </div>
+
                     </div>
                 </div>
 
@@ -176,12 +202,15 @@
 
     @endif
 
+
     <div class="row g-4">
+
 
         {{-- FORM PENDAFTARAN USER --}}
         @if($user->role === 'user')
 
             <div class="col-md-5">
+
                 <div class="shadow-sm card-soft p-4">
 
                     <h5 class="fw-bold pastel-title mb-3">
@@ -191,6 +220,7 @@
                     <form action="{{ route('pendaftaran.store') }}" method="POST">
                         @csrf
 
+                        {{-- NIK --}}
                         <div class="mb-3">
                             <label class="form-label small fw-medium">
                                 NIK (16 Digit)
@@ -210,6 +240,8 @@
                             >
                         </div>
 
+
+                        {{-- NAMA --}}
                         <div class="mb-3">
                             <label class="form-label small fw-medium">
                                 Nama Kepala Keluarga
@@ -225,31 +257,43 @@
                             >
                         </div>
 
+
+                        {{-- PROGRAM --}}
                         <div class="mb-3">
                             <label class="form-label small fw-medium">
                                 Jenis Pendaftaran / Program
                             </label>
 
                             <select name="jenis_layanan" class="form-select" required>
+
                                 <option value="">Pilih Program</option>
 
-                                <option value="Pendataan Keluarga (PK)"
-                                    @selected(old('jenis_layanan') === 'Pendataan Keluarga (PK)')>
+                                <option
+                                    value="Pendataan Keluarga (PK)"
+                                    @selected(old('jenis_layanan') === 'Pendataan Keluarga (PK)')
+                                >
                                     Pendataan Keluarga (PK)
                                 </option>
 
-                                <option value="Layanan KB"
-                                    @selected(old('jenis_layanan') === 'Layanan KB')>
+                                <option
+                                    value="Layanan KB"
+                                    @selected(old('jenis_layanan') === 'Layanan KB')
+                                >
                                     Layanan KB
                                 </option>
 
-                                <option value="Bina Keluarga Balita (BKB)"
-                                    @selected(old('jenis_layanan') === 'Bina Keluarga Balita (BKB)')>
+                                <option
+                                    value="Bina Keluarga Balita (BKB)"
+                                    @selected(old('jenis_layanan') === 'Bina Keluarga Balita (BKB)')
+                                >
                                     Bina Keluarga Balita (BKB)
                                 </option>
+
                             </select>
                         </div>
 
+
+                        {{-- ALAMAT --}}
                         <div class="mb-3">
                             <label class="form-label small fw-medium">
                                 Alamat
@@ -264,6 +308,7 @@
                             >{{ old('alamat') }}</textarea>
                         </div>
 
+
                         <button type="submit" class="btn btn-pastel w-100 py-2">
                             <i class="bi bi-send"></i> Kirim Data
                         </button>
@@ -271,62 +316,84 @@
                     </form>
 
                 </div>
+
             </div>
 
         @endif
+
+
 
         {{-- TABEL PENDAFTARAN --}}
         <div class="{{ $user->role === 'admin' ? 'col-md-12' : 'col-md-7' }}">
 
             <div class="shadow-sm card-soft p-4">
 
+
+                {{-- JUDUL TABEL DAN TOMBOL --}}
                 <div class="d-flex justify-content-between align-items-center dashboard-heading mb-4">
 
                     <div>
                         <h5 class="fw-bold pastel-title mb-1">
+
                             {{ $user->role === 'admin'
                                 ? 'Data Pendaftaran Masuk'
                                 : 'Riwayat Pendaftaran Anda' }}
+
                         </h5>
 
                         <p class="text-muted small mb-0">
+
                             {{ $user->role === 'admin'
                                 ? 'Kelola dan pantau seluruh data pendaftaran.'
                                 : 'Pantau status pendaftaran Anda.' }}
+
                         </p>
                     </div>
 
+
                     @if($user->role === 'admin')
+
                         <div class="d-flex gap-2 flex-wrap">
 
-                            <a href="{{ route('impor.data') }}"
-                               class="btn btn-data-impor">
+                            <a
+                                href="{{ route('impor.data') }}"
+                                class="btn btn-data-impor"
+                            >
                                 <i class="bi bi-database"></i>
                                 Data Impor
                             </a>
 
-                            <a href="{{ route('impor.index') }}"
-                               class="btn btn-import">
+                            <a
+                                href="{{ route('impor.index') }}"
+                                class="btn btn-import"
+                            >
                                 <i class="bi bi-file-earmark-spreadsheet"></i>
                                 Impor Data Excel
                             </a>
 
                         </div>
+
                     @endif
 
                 </div>
 
+
+
                 {{-- PENCARIAN DAN FILTER ADMIN --}}
                 @if($user->role === 'admin')
 
-                    <form action="{{ route('halaman.tengah') }}"
-                          method="GET"
-                          id="filterForm"
-                          class="mb-4">
+                    <form
+                        action="{{ route('halaman.tengah') }}"
+                        method="GET"
+                        id="filterForm"
+                        class="mb-4"
+                    >
 
                         <div class="row g-3 mb-3">
 
+                            {{-- PENCARIAN --}}
                             <div class="col-md-8">
+
                                 <label class="form-label small fw-semibold">
                                     Cari Data Pendaftaran
                                 </label>
@@ -338,9 +405,13 @@
                                     placeholder="Cari NIK, nama, program, atau alamat..."
                                     value="{{ request('search') }}"
                                 >
+
                             </div>
 
+
+                            {{-- TANGGAL --}}
                             <div class="col-md-4">
+
                                 <label class="form-label small fw-semibold">
                                     Cari Tanggal Pendaftaran
                                 </label>
@@ -350,106 +421,154 @@
                                     name="tanggal"
                                     class="form-control"
                                     value="{{ request('tanggal') }}"
-                                    onchange="this.form.submit()"
                                 >
+
                             </div>
 
                         </div>
 
+
                         <div class="row g-3">
 
+                            {{-- STATUS --}}
                             <div class="col-md-4">
+
                                 <label class="form-label small fw-semibold">
                                     Filter Status
                                 </label>
 
                                 <select name="status" class="form-select auto-filter">
+
                                     <option value="">Semua Status</option>
 
-                                    <option value="Menunggu"
-                                        @selected(request('status') === 'Menunggu')>
+                                    <option
+                                        value="Menunggu"
+                                        @selected(request('status') === 'Menunggu')
+                                    >
                                         Menunggu
                                     </option>
 
-                                    <option value="Disetujui"
-                                        @selected(request('status') === 'Disetujui')>
+                                    <option
+                                        value="Disetujui"
+                                        @selected(request('status') === 'Disetujui')
+                                    >
                                         Disetujui
                                     </option>
 
-                                    <option value="Ditolak"
-                                        @selected(request('status') === 'Ditolak')>
+                                    <option
+                                        value="Ditolak"
+                                        @selected(request('status') === 'Ditolak')
+                                    >
                                         Ditolak
                                     </option>
+
                                 </select>
+
                             </div>
 
+
+                            {{-- PROGRAM --}}
                             <div class="col-md-4">
+
                                 <label class="form-label small fw-semibold">
                                     Filter Program
                                 </label>
 
                                 <select name="program" class="form-select auto-filter">
+
                                     <option value="">Semua Program</option>
 
-                                    <option value="Pendataan Keluarga (PK)"
-                                        @selected(request('program') === 'Pendataan Keluarga (PK)')>
+                                    <option
+                                        value="Pendataan Keluarga (PK)"
+                                        @selected(request('program') === 'Pendataan Keluarga (PK)')
+                                    >
                                         Pendataan Keluarga (PK)
                                     </option>
 
-                                    <option value="Layanan KB"
-                                        @selected(request('program') === 'Layanan KB')>
+                                    <option
+                                        value="Layanan KB"
+                                        @selected(request('program') === 'Layanan KB')
+                                    >
                                         Layanan KB
                                     </option>
 
-                                    <option value="Bina Keluarga Balita (BKB)"
-                                        @selected(request('program') === 'Bina Keluarga Balita (BKB)')>
+                                    <option
+                                        value="Bina Keluarga Balita (BKB)"
+                                        @selected(request('program') === 'Bina Keluarga Balita (BKB)')
+                                    >
                                         Bina Keluarga Balita (BKB)
                                     </option>
+
                                 </select>
+
                             </div>
 
+
+                            {{-- URUTKAN TANGGAL --}}
                             <div class="col-md-4">
+
                                 <label class="form-label small fw-semibold">
                                     Urutkan Tanggal
                                 </label>
 
                                 <select name="sort_tanggal" class="form-select auto-filter">
-                                    <option value="desc"
-                                        @selected(request('sort_tanggal', 'desc') === 'desc')>
+
+                                    <option
+                                        value="desc"
+                                        @selected(request('sort_tanggal', 'desc') === 'desc')
+                                    >
                                         Terbaru
                                     </option>
 
-                                    <option value="asc"
-                                        @selected(request('sort_tanggal') === 'asc')>
+                                    <option
+                                        value="asc"
+                                        @selected(request('sort_tanggal') === 'asc')
+                                    >
                                         Terlama
                                     </option>
+
                                 </select>
+
                             </div>
 
                         </div>
 
+
+                        {{-- RESET FILTER --}}
                         <div class="d-flex justify-content-end mt-3">
-                            <a href="{{ route('halaman.tengah') }}"
-                               class="btn btn-outline-secondary btn-sm px-3">
+
+                            <a
+                                href="{{ route('halaman.tengah') }}"
+                                id="resetFilter"
+                                class="btn btn-outline-secondary btn-sm px-3"
+                            >
                                 <i class="bi bi-arrow-counterclockwise"></i>
                                 Reset Filter
                             </a>
+
                         </div>
 
                     </form>
 
                 @endif
 
+
+
                 {{-- AKSI HAPUS DATA UTAMA --}}
                 @if($user->role === 'admin')
+
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
 
                         <label class="d-flex align-items-center gap-2 mb-0">
+
                             <input type="checkbox" id="pilihSemuaUtama">
+
                             <span class="fw-semibold small">
                                 Pilih Semua Data
                             </span>
+
                         </label>
+
 
                         <form
                             action="{{ route('pendaftaran.delete') }}"
@@ -457,6 +576,7 @@
                             id="formHapusUtama"
                             class="mb-0"
                         >
+
                             @csrf
                             @method('DELETE')
 
@@ -470,146 +590,51 @@
                                 <i class="bi bi-trash"></i>
                                 Hapus Data Terpilih
                             </button>
+
                         </form>
 
                     </div>
+
                 @endif
 
-                {{-- TABEL DATA UTAMA --}}
-                <div class="table-responsive table-scroll-box">
 
-                    <table class="table table-hover table-bordered align-middle mb-0 table-pastel">
 
-                        <thead>
-                            <tr>
+                {{-- AREA TABEL DAN LOADER --}}
+                <div id="areaTabel" class="position-relative">
 
-                                @if($user->role === 'admin')
-                                    <th class="checkbox-column">Pilih</th>
-                                @endif
+                    {{-- LOADER --}}
+                    <div
+                        id="loaderTabel"
+                        class="position-absolute top-0 start-0 w-100 h-100 d-none align-items-center justify-content-center"
+                        style="
+                            background: rgba(255,255,255,0.75);
+                            z-index: 10;
+                            min-height: 180px;
+                        "
+                    >
 
-                                <th>Tanggal Pendaftaran</th>
-                                <th>NIK</th>
-                                <th>Kepala Keluarga</th>
-                                <th>Program</th>
-                                <th>Alamat</th>
-                                <th>Status</th>
+                        <div class="text-center">
 
-                                @if($user->role === 'admin')
-                                    <th>Aksi</th>
-                                @endif
+                            <div class="spinner-border text-primary" role="status"></div>
 
-                            </tr>
-                        </thead>
+                            <div class="small text-muted mt-2">
+                                Memuat data...
+                            </div>
 
-                        <tbody>
+                        </div>
 
-                            @forelse($items as $item)
+                    </div>
 
-                                @php
-                                    $badgeClass = match($item->status) {
-                                        'Disetujui' => 'bg-success',
-                                        'Ditolak' => 'bg-danger',
-                                        default => 'bg-warning text-dark',
-                                    };
-                                @endphp
 
-                                <tr>
+                    {{-- ISI TABEL --}}
+                    <div id="isiTabel">
 
-                                    @if($user->role === 'admin')
-                                        <td class="checkbox-column">
-                                            <input
-                                                type="checkbox"
-                                                class="checkbox-utama"
-                                                value="{{ $item->id }}"
-                                            >
-                                        </td>
-                                    @endif
+                        @include('partials.tabel-pendaftaran')
 
-                                    <td class="col-nowrap">
-                                        {{ $item->created_at
-                                            ? $item->created_at->format('d-m-Y H:i')
-                                            : '-' }}
-                                    </td>
-
-                                    <td class="col-nowrap">
-                                        {{ $item->nik }}
-                                    </td>
-
-                                    <td class="col-nowrap fw-medium">
-                                        {{ $item->nama_kepala_keluarga }}
-                                    </td>
-
-                                    <td class="col-nowrap">
-                                        {{ $item->jenis_layanan }}
-                                    </td>
-
-                                    <td class="col-alamat">
-                                        {{ $item->alamat }}
-                                    </td>
-
-                                    <td class="col-nowrap">
-                                        <span class="badge {{ $badgeClass }} px-2 py-1">
-                                            {{ $item->status }}
-                                        </span>
-                                    </td>
-
-                                    @if($user->role === 'admin')
-                                        <td class="col-nowrap">
-
-                                            <form
-                                                action="{{ route('pendaftaran.status', $item->id) }}"
-                                                method="POST"
-                                            >
-                                                @csrf
-                                                @method('PATCH')
-
-                                                <select
-                                                    name="status"
-                                                    class="form-select form-select-sm aksi-select"
-                                                    onchange="this.form.submit()"
-                                                >
-                                                    <option value="Menunggu"
-                                                        @selected($item->status === 'Menunggu')>
-                                                        Menunggu
-                                                    </option>
-
-                                                    <option value="Disetujui"
-                                                        @selected($item->status === 'Disetujui')>
-                                                        Disetujui
-                                                    </option>
-
-                                                    <option value="Ditolak"
-                                                        @selected($item->status === 'Ditolak')>
-                                                        Ditolak
-                                                    </option>
-                                                </select>
-
-                                            </form>
-
-                                        </td>
-                                    @endif
-
-                                </tr>
-
-                            @empty
-
-                                <tr>
-                                    <td
-                                        colspan="{{ $user->role === 'admin' ? 8 : 6 }}"
-                                        class="text-center text-muted py-4"
-                                    >
-                                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-                                        Tidak ada data pendaftaran yang sesuai.
-                                    </td>
-                                </tr>
-
-                            @endforelse
-
-                        </tbody>
-
-                    </table>
+                    </div>
 
                 </div>
+
 
             </div>
 
@@ -619,57 +644,256 @@
 
 </div>
 
+
+
+{{-- JAVASCRIPT KHUSUS ADMIN --}}
 @if($user->role === 'admin')
+
 <script>
-    // FILTER OTOMATIS
-    document.querySelectorAll('.auto-filter').forEach(function(element) {
+
+    const filterForm = document.getElementById('filterForm');
+    const isiTabel = document.getElementById('isiTabel');
+    const loaderTabel = document.getElementById('loaderTabel');
+    const tombolReset = document.getElementById('resetFilter');
+
+    let searchTimer = null;
+    let requestController = null;
+
+
+    // ==========================================
+    // MEMUAT TABEL TANPA RELOAD HALAMAN
+    // ==========================================
+
+    async function muatTabel() {
+
+        // Batalkan request sebelumnya
+        if (requestController) {
+            requestController.abort();
+        }
+
+        requestController = new AbortController();
+
+        const controllerSaatIni = requestController;
+
+        // Ambil nilai filter
+        const formData = new FormData(filterForm);
+        const params = new URLSearchParams(formData);
+
+        const url = filterForm.action + '?' + params.toString();
+
+        // Tampilkan loader
+        loaderTabel.classList.remove('d-none');
+        loaderTabel.classList.add('d-flex');
+
+        try {
+
+            const response = await fetch(url, {
+
+                method: 'GET',
+
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'text/html'
+                },
+
+                signal: controllerSaatIni.signal
+
+            });
+
+            if (!response.ok) {
+                throw new Error('Gagal memuat data.');
+            }
+
+            const html = await response.text();
+
+            // Ganti tabel saja
+            isiTabel.innerHTML = html;
+
+            // Perbarui URL tanpa reload
+            window.history.replaceState({}, '', url);
+
+            // Reset checkbox pilih semua
+            const pilihSemua = document.getElementById('pilihSemuaUtama');
+
+            if (pilihSemua) {
+                pilihSemua.checked = false;
+            }
+
+        } catch (error) {
+
+            if (error.name !== 'AbortError') {
+
+                console.error(error);
+
+                alert('Terjadi kesalahan saat memuat data.');
+
+            }
+
+        } finally {
+
+            // Hanya request terbaru yang menyembunyikan loader
+            if (requestController === controllerSaatIni) {
+
+                loaderTabel.classList.add('d-none');
+                loaderTabel.classList.remove('d-flex');
+
+            }
+
+        }
+
+    }
+
+
+
+    // ==========================================
+    // FILTER STATUS, PROGRAM, DAN TANGGAL
+    // ==========================================
+
+    filterForm.querySelectorAll(
+        '.auto-filter, input[name="tanggal"]'
+    ).forEach(function(element) {
+
         element.addEventListener('change', function() {
-            document.getElementById('filterForm').submit();
+
+            clearTimeout(searchTimer);
+
+            muatTabel();
+
         });
+
     });
 
-    let searchTimer;
 
-    const searchInput = document.querySelector('input[name="search"]');
+
+    // ==========================================
+    // PENCARIAN OTOMATIS
+    // ==========================================
+
+    const searchInput = filterForm.querySelector(
+        'input[name="search"]'
+    );
 
     if (searchInput) {
+
         searchInput.addEventListener('input', function() {
+
             clearTimeout(searchTimer);
 
             searchTimer = setTimeout(function() {
-                document.getElementById('filterForm').submit();
+
+                muatTabel();
+
             }, 500);
+
         });
+
     }
 
-    // PILIH SEMUA DATA UTAMA
-    const pilihSemuaUtama = document.getElementById('pilihSemuaUtama');
-    const checkboxUtama = document.querySelectorAll('.checkbox-utama');
 
-    if (pilihSemuaUtama) {
-        pilihSemuaUtama.addEventListener('change', function() {
-            checkboxUtama.forEach(function(checkbox) {
-                checkbox.checked = pilihSemuaUtama.checked;
-            });
-        });
-    }
 
-    checkboxUtama.forEach(function(checkbox) {
-        checkbox.addEventListener('change', function() {
-            pilihSemuaUtama.checked =
-                checkboxUtama.length > 0 &&
-                [...checkboxUtama].every(item => item.checked);
-        });
+    // ==========================================
+    // MENCEGAH FORM FILTER RELOAD HALAMAN
+    // ==========================================
+
+    filterForm.addEventListener('submit', function(event) {
+
+        event.preventDefault();
+
+        clearTimeout(searchTimer);
+
+        muatTabel();
+
     });
 
+
+
+    // ==========================================
+    // RESET FILTER
+    // ==========================================
+
+    tombolReset.addEventListener('click', function(event) {
+
+        event.preventDefault();
+
+        filterForm.querySelector('[name="search"]').value = '';
+
+        filterForm.querySelector('[name="tanggal"]').value = '';
+
+        filterForm.querySelector('[name="status"]').value = '';
+
+        filterForm.querySelector('[name="program"]').value = '';
+
+        filterForm.querySelector('[name="sort_tanggal"]').value = 'desc';
+
+        clearTimeout(searchTimer);
+
+        muatTabel();
+
+    });
+
+
+
+    // ==========================================
+    // PILIH SEMUA DATA
+    // ==========================================
+
+    document.addEventListener('change', function(event) {
+
+        // Checkbox pilih semua
+        if (event.target.id === 'pilihSemuaUtama') {
+
+            document.querySelectorAll('.checkbox-utama').forEach(function(checkbox) {
+
+                checkbox.checked = event.target.checked;
+
+            });
+
+        }
+
+
+        // Checkbox masing-masing data
+        if (event.target.classList.contains('checkbox-utama')) {
+
+            const semuaCheckbox = document.querySelectorAll('.checkbox-utama');
+
+            const pilihSemua = document.getElementById('pilihSemuaUtama');
+
+            if (pilihSemua) {
+
+                pilihSemua.checked =
+                    semuaCheckbox.length > 0 &&
+                    [...semuaCheckbox].every(function(item) {
+
+                        return item.checked;
+
+                    });
+
+            }
+
+        }
+
+    });
+
+
+
+    // ==========================================
     // KONFIRMASI HAPUS DATA UTAMA
+    // ==========================================
+
     function konfirmasiHapusUtama() {
-        const terpilih = document.querySelectorAll('.checkbox-utama:checked');
+
+        const terpilih = document.querySelectorAll(
+            '.checkbox-utama:checked'
+        );
 
         if (terpilih.length === 0) {
+
             alert('Pilih minimal satu data yang ingin dihapus.');
+
             return false;
+
         }
+
 
         const konfirmasi = confirm(
             'Apakah kamu yakin ingin menghapus ' +
@@ -678,26 +902,40 @@
         );
 
         if (!konfirmasi) {
+
             return false;
+
         }
 
+
         const container = document.getElementById('idHapusUtama');
+
         container.innerHTML = '';
 
+
         terpilih.forEach(function(checkbox) {
+
             const input = document.createElement('input');
 
             input.type = 'hidden';
+
             input.name = 'data_ids[]';
+
             input.value = checkbox.value;
 
             container.appendChild(input);
+
         });
 
+
         return true;
+
     }
+
 </script>
+
 @endif
+
 
 </body>
 </html>
