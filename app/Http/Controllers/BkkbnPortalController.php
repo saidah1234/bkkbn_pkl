@@ -365,15 +365,10 @@ public function updateStatus(Request $request, Pendaftaran $pendaftaran)
         'status' => $validated['status'],
     ]);
 
-    // Jika request AJAX, kirim respons JSON
-    if ($request->expectsJson()) {
-        return response()->json([
-            'success' => true,
-            'message' => 'Status pendaftaran berhasil diperbarui.',
-        ]);
-    }
-
-    return back()->with('status', 'Status pengajuan diperbarui.');
+    return response()->json([
+        'success' => true,
+        'message' => 'Status berhasil diperbarui.',
+    ]);
 }
 
 

@@ -1149,84 +1149,93 @@
 
 
     // ==========================================
-    // AJAX UPDATE STATUS
-    // ==========================================
+// AJAX UPDATE STATUS
+// ==========================================
 
-    // Simpan status lama sebelum pilihan berubah
-    document.addEventListener('focusin', function(event) {
+document.addEventListener('change', async function(event) {
 
-        const select = event.target.closest('.form-status-ajax select');
+    const select = event.target.closest('.form-status-ajax select');
 
-        if (select) {
-            select.dataset.statusSebelumnya = select.value;
-        }
+    if (!select) return;
 
-    });
+    const form = select.closest('form');
 
+    if (!form) return;
 
-    document.addEventListener('change', async function(event) {
+    const statusBaru = select.value;
+    const statusLama = select.dataset.statusSebelumnya || '';
 
-        const select = event.target.closest('.form-status-ajax select');
+    select.disabled = true;
 
-        if (!select) return;
+    tampilkanLoader();
 
-        const form = select.closest('form');
+    try {
 
-        if (!form) return;
+        const formData = new FormData(form);
 
-        const statusSebelumnya = select.dataset.statusSebelumnya || '';
+        // Pastikan status dan method terkirim
+        formData.set('status', statusBaru);
+        formData.set('_method', 'PATCH');
 
-        select.disabled = true;
+        const response = await fetch(form.action, {
 
-        tampilkanLoader();
+            method: 'POST',
 
-        try {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
 
-            const response = await fetch(form.action, {
+            body: formData
 
-                method: 'POST',
+        });
 
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                },
+        const result = await response.json();
 
-                body: new FormData(form)
-
-            });
-
-            const result = await response.json();
-
-            if (!response.ok || !result.success) {
-                throw new Error(
-                    result.message || 'Status gagal diperbarui.'
-                );
-            }
-
-            tampilkanNotifCustom(result.message || 'Status berhasil diperbarui.');
-
-            await muatTabel();
-
-        } catch (error) {
-
-            console.error(error);
-
-            // Kembalikan pilihan status jika gagal
-            select.value = statusSebelumnya;
-
-            tampilkanNotifCustom(
-                error.message || 'Gagal memperbarui status.'
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || 'Status gagal diperbarui.'
             );
-
-        } finally {
-
-            select.disabled = false;
-
-            sembunyikanLoader();
-
         }
 
-    });
+        tampilkanNotifCustom(
+            result.message || 'Status berhasil diperbarui.'
+        );
+
+        // Perbarui tabel tanpa reload halaman
+        await muatTabel();
+
+    } catch (error) {
+
+        console.error(error);
+
+        select.value = statusLama;
+
+        tampilkanNotifCustom(
+            error.message || 'Gagal memperbarui status.'
+        );
+
+    } finally {
+
+        select.disabled = false;
+
+        sembunyikanLoader();
+
+    }
+
+});
+
+
+// Simpan status awal sebelum dropdown berubah
+document.addEventListener('focusin', function(event) {
+
+    const select = event.target.closest('.form-status-ajax select');
+
+    if (select) {
+        select.dataset.statusSebelumnya = select.value;
+    }
+
+});
 
 
 
