@@ -22,7 +22,6 @@
 
         <tbody>
             @forelse($items as $item)
-
                 @php
                     $badgeClass = match($item->status) {
                         'Disetujui' => 'bg-success',
@@ -48,9 +47,7 @@
                             : '-' }}
                     </td>
 
-                    <td class="col-nowrap">
-                        {{ $item->nik }}
-                    </td>
+                    <td class="col-nowrap">{{ $item->nik }}</td>
 
                     <td class="col-nowrap fw-medium">
                         {{ $item->nama_kepala_keluarga }}
@@ -84,25 +81,17 @@
                                     name="status"
                                     class="form-select form-select-sm aksi-select"
                                     aria-label="Ubah status pendaftaran"
+                                    data-status-sebelumnya="{{ $item->status }}"
                                 >
-                                    <option
-                                        value="Menunggu"
-                                        @selected($item->status === 'Menunggu')
-                                    >
+                                    <option value="Menunggu" @selected($item->status === 'Menunggu')>
                                         Menunggu
                                     </option>
 
-                                    <option
-                                        value="Disetujui"
-                                        @selected($item->status === 'Disetujui')
-                                    >
+                                    <option value="Disetujui" @selected($item->status === 'Disetujui')>
                                         Disetujui
                                     </option>
 
-                                    <option
-                                        value="Ditolak"
-                                        @selected($item->status === 'Ditolak')
-                                    >
+                                    <option value="Ditolak" @selected($item->status === 'Ditolak')>
                                         Ditolak
                                     </option>
                                 </select>
@@ -110,7 +99,6 @@
                         </td>
                     @endif
                 </tr>
-
             @empty
                 <tr>
                     <td
@@ -124,4 +112,14 @@
             @endforelse
         </tbody>
     </table>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3">
+    <small class="text-muted">
+        Menampilkan {{ $items->firstItem() ?? 0 }}
+        sampai {{ $items->lastItem() ?? 0 }}
+        dari {{ $items->total() }} data
+    </small>
+
+    {{ $items->onEachSide(1)->links('pagination::bootstrap-5') }}
 </div>

@@ -210,7 +210,7 @@ class BkkbnPortalController extends Controller
 
             // PENCARIAN
             if ($request->filled('search')) {
-                $search = $request->search;
+                $search = trim($request->search);
 
                 $query->where(function ($q) use ($search) {
                     $q->where('nik', 'like', "%{$search}%")
@@ -222,11 +222,19 @@ class BkkbnPortalController extends Controller
 
             // FILTER TANGGAL
             if ($request->filled('tanggal')) {
+                $request->validate([
+                    'tanggal' => 'date',
+                ]);
+
                 $query->whereDate('created_at', $request->tanggal);
             }
 
             // FILTER STATUS
             if ($request->filled('status')) {
+                $request->validate([
+                    'status' => 'in:Menunggu,Disetujui,Ditolak',
+                ]);
+
                 $query->where('status', $request->status);
             }
 
@@ -253,7 +261,15 @@ class BkkbnPortalController extends Controller
 
         }
 
-        $items = $query->get();
+        // JUMLAH DATA PER HALAMAN
+        $perPage = (int) $request->input('per_page', 10);
+
+        if (!in_array($perPage, [10, 15, 20, 25, 30, 75], true)) {
+            $perPage = 10;
+        }
+
+        // PAGINATION
+        $items = $query->paginate($perPage)->withQueryString();
 
         // JIKA REQUEST AJAX, KIRIM TABEL SAJA
         if ($request->ajax()) {
@@ -350,60 +366,55 @@ class BkkbnPortalController extends Controller
     // UPDATE STATUS
     // =========================
 
-    
-public function updateStatus(Request $request, Pendaftaran $pendaftaran)
-{
-    if (Auth::user()->role !== 'admin') {
-        abort(403);
+    public function updateStatus(Request $request, Pendaftaran $pendaftaran)
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'status' => 'required|in:Menunggu,Disetujui,Ditolak',
+        ]);
+
+        $pendaftaran->update([
+            'status' => $validated['status'],
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Status berhasil diperbarui.',
+        ]);
     }
-
-    $validated = $request->validate([
-        'status' => 'required|in:Menunggu,Disetujui,Ditolak',
-    ]);
-
-    $pendaftaran->update([
-        'status' => $validated['status'],
-    ]);
-
-    return response()->json([
-        'success' => true,
-        'message' => 'Status berhasil diperbarui.',
-    ]);
-}
-
 
 
     // =========================
     // HAPUS DATA UTAMA TERPILIH
     // =========================
 
-    
-public function deletePendaftaran(Request $request)
-{
-    if (Auth::user()->role !== 'admin') {
-        abort(403);
-    }
+    public function deletePendaftaran(Request $request)
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403);
+        }
 
-    $validated = $request->validate([
-        'data_ids' => 'required|array|min:1',
-        'data_ids.*' => 'required|integer|distinct|exists:pendaftarans,id',
-    ]);
-
-    $jumlah = Pendaftaran::whereIn('id', $validated['data_ids'])->delete();
-
-    // Jika request AJAX, kirim respons JSON
-    if ($request->expectsJson()) {
-        return response()->json([
-            'success' => true,
-            'message' => "{$jumlah} data pendaftaran berhasil dihapus.",
-            'jumlah' => $jumlah,
+        $validated = $request->validate([
+            'data_ids' => 'required|array|min:1',
+            'data_ids.*' => 'required|integer|distinct|exists:pendaftarans,id',
         ]);
+
+        $jumlah = Pendaftaran::whereIn('id', $validated['data_ids'])->delete();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => "{$jumlah} data pendaftaran berhasil dihapus.",
+                'jumlah' => $jumlah,
+            ]);
+        }
+
+        return redirect()->route('halaman.tengah')
+            ->with('success', "{$jumlah} data pendaftaran berhasil dihapus dari Data Utama.");
     }
-
-    return redirect()->route('halaman.tengah')
-        ->with('success', "{$jumlah} data pendaftaran berhasil dihapus dari Data Utama.");
-}
-
 
 
     // =========================
@@ -658,7 +669,6 @@ public function deletePendaftaran(Request $request)
             abort(403);
         }
 
-        // Tampilkan hanya data yang lolos validasi.
         $query = DataImpor::where('is_valid', true);
 
         // PENCARIAN
@@ -699,8 +709,15 @@ public function deletePendaftaran(Request $request)
         $query->orderBy('tanggal', $sortTanggal)
             ->orderBy('id', $sortTanggal);
 
+        // JUMLAH DATA PER HALAMAN
+        $perPage = (int) $request->input('per_page', 10);
+
+        if (!in_array($perPage, [10, 15, 20, 25, 30, 75], true)) {
+            $perPage = 10;
+        }
+
         // PAGINATION
-        $dataImpor = $query->paginate(50)->withQueryString();
+        $dataImpor = $query->paginate($perPage)->withQueryString();
 
         // JIKA REQUEST AJAX, KIRIM TABEL SAJA
         if ($request->ajax()) {
@@ -743,14 +760,12 @@ public function deletePendaftaran(Request $request)
                 ->get();
 
             foreach ($dataTerpilih as $item) {
-                // Jika NIK ternyata sudah ada, hapus dari tabel sementara.
                 if (Pendaftaran::where('nik', $item->nik)->exists()) {
                     $item->delete();
                     $gagal++;
                     continue;
                 }
 
-                // Periksa ulang kelengkapan data sebelum dipindahkan.
                 if (
                     !preg_match('/^\d{16}$/', (string) $item->nik) ||
                     !$item->nama_kepala_keluarga ||
@@ -763,7 +778,6 @@ public function deletePendaftaran(Request $request)
                         'Ditolak',
                     ], true)
                 ) {
-                    // Data yang gagal tidak disimpan sebagai data bermasalah.
                     $item->delete();
                     $gagal++;
                     continue;
@@ -779,7 +793,6 @@ public function deletePendaftaran(Request $request)
                     'created_at' => $item->tanggal,
                 ]);
 
-                // Hapus dari tabel sementara setelah berhasil dipindahkan.
                 $item->delete();
 
                 $berhasil++;

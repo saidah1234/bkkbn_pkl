@@ -94,15 +94,17 @@
             padding: 0.75rem 1rem;
             max-width: 360px;
         }
+
+        .pagination {
+            margin-bottom: 0;
+        }
     </style>
 </head>
 
 <body>
 
-{{-- NAVBAR --}}
 <nav class="navbar navbar-light pastel-nav shadow-sm mb-4">
     <div class="container d-flex justify-content-between align-items-center">
-
         <a href="{{ route('halaman.tengah') }}" class="navbar-brand mb-0">
             <img
                 src="{{ asset('images/bkkbn1.png') }}"
@@ -118,22 +120,18 @@
 
             <form action="{{ route('keluar') }}" method="POST" class="mb-0">
                 @csrf
-
                 <button type="submit" class="btn btn-sm btn-danger rounded-3 px-3">
                     <i class="bi bi-box-arrow-right"></i> Keluar
                 </button>
             </form>
         </div>
-
     </div>
 </nav>
-
 
 <div class="container pb-5">
 
     {{-- SAMBUTAN --}}
     <div class="shadow-sm card-soft p-4 mb-4">
-
         <h3 class="fw-bold pastel-title mb-1">
             Selamat Datang di BKKBN
         </h3>
@@ -142,9 +140,7 @@
             Halo, <strong>{{ $user->name }}</strong>
             ({{ strtoupper($user->role) }}).
         </p>
-
     </div>
-
 
     {{-- NOTIFIKASI --}}
     @if(session('success'))
@@ -169,12 +165,9 @@
         </div>
     @endif
 
-
     {{-- DASHBOARD ADMIN --}}
     @if($user->role === 'admin')
-
         <div class="mb-4">
-
             <div class="mb-3">
                 <h5 class="fw-bold pastel-title mb-1">
                     <i class="bi bi-speedometer2"></i>
@@ -187,14 +180,10 @@
             </div>
 
             <div class="row g-3">
-
-                {{-- TOTAL ANGGOTA --}}
                 <div class="col-6 col-lg-3">
                     <div class="stat-card">
-
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="stat-label fw-semibold">Total Anggota</span>
-
                             <div class="stat-icon icon-blue">
                                 <i class="bi bi-people-fill"></i>
                             </div>
@@ -207,18 +196,13 @@
                         <div class="stat-label">
                             Seluruh data pendaftaran
                         </div>
-
                     </div>
                 </div>
 
-
-                {{-- MENUNGGU --}}
                 <div class="col-6 col-lg-3">
                     <div class="stat-card">
-
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="stat-label fw-semibold">Menunggu</span>
-
                             <div class="stat-icon icon-yellow">
                                 <i class="bi bi-clock-history"></i>
                             </div>
@@ -231,18 +215,13 @@
                         <div class="stat-label">
                             Menunggu pemeriksaan
                         </div>
-
                     </div>
                 </div>
 
-
-                {{-- DISETUJUI --}}
                 <div class="col-6 col-lg-3">
                     <div class="stat-card">
-
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="stat-label fw-semibold">Disetujui</span>
-
                             <div class="stat-icon icon-green">
                                 <i class="bi bi-check-circle-fill"></i>
                             </div>
@@ -255,18 +234,13 @@
                         <div class="stat-label">
                             Pendaftaran diterima
                         </div>
-
                     </div>
                 </div>
 
-
-                {{-- DITOLAK --}}
                 <div class="col-6 col-lg-3">
                     <div class="stat-card">
-
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="stat-label fw-semibold">Ditolak</span>
-
                             <div class="stat-icon icon-red">
                                 <i class="bi bi-x-circle-fill"></i>
                             </div>
@@ -279,26 +253,18 @@
                         <div class="stat-label">
                             Pendaftaran ditolak
                         </div>
-
                     </div>
                 </div>
-
             </div>
         </div>
-
     @endif
-
 
     <div class="row g-4">
 
-
         {{-- FORM PENDAFTARAN USER --}}
         @if($user->role === 'user')
-
             <div class="col-md-5">
-
                 <div class="shadow-sm card-soft p-4">
-
                     <h5 class="fw-bold pastel-title mb-3">
                         Form Pendaftaran PK / Layanan
                     </h5>
@@ -306,7 +272,6 @@
                     <form action="{{ route('pendaftaran.store') }}" method="POST">
                         @csrf
 
-                        {{-- NIK --}}
                         <div class="mb-3">
                             <label class="form-label small fw-medium">
                                 NIK (16 Digit)
@@ -326,8 +291,6 @@
                             >
                         </div>
 
-
-                        {{-- NAMA --}}
                         <div class="mb-3">
                             <label class="form-label small fw-medium">
                                 Nama Kepala Keluarga
@@ -343,15 +306,12 @@
                             >
                         </div>
 
-
-                        {{-- PROGRAM --}}
                         <div class="mb-3">
                             <label class="form-label small fw-medium">
                                 Jenis Pendaftaran / Program
                             </label>
 
                             <select name="jenis_layanan" class="form-select" required>
-
                                 <option value="">Pilih Program</option>
 
                                 <option
@@ -374,12 +334,9 @@
                                 >
                                     Bina Keluarga Balita (BKB)
                                 </option>
-
                             </select>
                         </div>
 
-
-                        {{-- ALAMAT --}}
                         <div class="mb-3">
                             <label class="form-label small fw-medium">
                                 Alamat
@@ -394,92 +351,59 @@
                             >{{ old('alamat') }}</textarea>
                         </div>
 
-
                         <button type="submit" class="btn btn-pastel w-100 py-2">
                             <i class="bi bi-send"></i> Kirim Data
                         </button>
-
                     </form>
-
                 </div>
-
             </div>
-
         @endif
-
-
 
         {{-- TABEL PENDAFTARAN --}}
         <div class="{{ $user->role === 'admin' ? 'col-md-12' : 'col-md-7' }}">
-
             <div class="shadow-sm card-soft p-4">
 
-
-                {{-- JUDUL TABEL DAN TOMBOL --}}
+                {{-- JUDUL TABEL --}}
                 <div class="d-flex justify-content-between align-items-center dashboard-heading mb-4">
-
                     <div>
                         <h5 class="fw-bold pastel-title mb-1">
-
                             {{ $user->role === 'admin'
                                 ? 'Data Pendaftaran Masuk'
                                 : 'Riwayat Pendaftaran Anda' }}
-
                         </h5>
 
                         <p class="text-muted small mb-0">
-
                             {{ $user->role === 'admin'
                                 ? 'Kelola dan pantau seluruh data pendaftaran.'
                                 : 'Pantau status pendaftaran Anda.' }}
-
                         </p>
                     </div>
 
-
                     @if($user->role === 'admin')
-
                         <div class="d-flex gap-2 flex-wrap">
-
-                            <a
-                                href="{{ route('impor.data') }}"
-                                class="btn btn-data-impor"
-                            >
+                            <a href="{{ route('impor.data') }}" class="btn btn-data-impor">
                                 <i class="bi bi-database"></i>
                                 Data Impor
                             </a>
 
-                            <a
-                                href="{{ route('impor.index') }}"
-                                class="btn btn-import"
-                            >
+                            <a href="{{ route('impor.index') }}" class="btn btn-import">
                                 <i class="bi bi-file-earmark-spreadsheet"></i>
                                 Impor Data Excel
                             </a>
-
                         </div>
-
                     @endif
-
                 </div>
 
-
-
-                {{-- PENCARIAN DAN FILTER ADMIN --}}
+                {{-- FILTER ADMIN --}}
                 @if($user->role === 'admin')
-
                     <form
                         action="{{ route('halaman.tengah') }}"
                         method="GET"
                         id="filterForm"
                         class="mb-4"
                     >
-
                         <div class="row g-3 mb-3">
-
-                            {{-- PENCARIAN --}}
                             <div class="col-md-8">
-
                                 <label class="form-label small fw-semibold">
                                     Cari Data Pendaftaran
                                 </label>
@@ -491,13 +415,9 @@
                                     placeholder="Cari NIK, nama, program, atau alamat..."
                                     value="{{ request('search') }}"
                                 >
-
                             </div>
 
-
-                            {{-- TANGGAL --}}
                             <div class="col-md-4">
-
                                 <label class="form-label small fw-semibold">
                                     Cari Tanggal Pendaftaran
                                 </label>
@@ -508,60 +428,38 @@
                                     class="form-control"
                                     value="{{ request('tanggal') }}"
                                 >
-
                             </div>
-
                         </div>
 
-
                         <div class="row g-3">
-
-                            {{-- STATUS --}}
-                            <div class="col-md-4">
-
+                            <div class="col-md-3">
                                 <label class="form-label small fw-semibold">
                                     Filter Status
                                 </label>
 
                                 <select name="status" class="form-select auto-filter">
-
                                     <option value="">Semua Status</option>
 
-                                    <option
-                                        value="Menunggu"
-                                        @selected(request('status') === 'Menunggu')
-                                    >
+                                    <option value="Menunggu" @selected(request('status') === 'Menunggu')>
                                         Menunggu
                                     </option>
 
-                                    <option
-                                        value="Disetujui"
-                                        @selected(request('status') === 'Disetujui')
-                                    >
+                                    <option value="Disetujui" @selected(request('status') === 'Disetujui')>
                                         Disetujui
                                     </option>
 
-                                    <option
-                                        value="Ditolak"
-                                        @selected(request('status') === 'Ditolak')
-                                    >
+                                    <option value="Ditolak" @selected(request('status') === 'Ditolak')>
                                         Ditolak
                                     </option>
-
                                 </select>
-
                             </div>
 
-
-                            {{-- PROGRAM --}}
-                            <div class="col-md-4">
-
+                            <div class="col-md-3">
                                 <label class="form-label small fw-semibold">
                                     Filter Program
                                 </label>
 
                                 <select name="program" class="form-select auto-filter">
-
                                     <option value="">Semua Program</option>
 
                                     <option
@@ -584,45 +482,44 @@
                                     >
                                         Bina Keluarga Balita (BKB)
                                     </option>
-
                                 </select>
-
                             </div>
 
-
-                            {{-- URUTKAN TANGGAL --}}
-                            <div class="col-md-4">
-
+                            <div class="col-md-3">
                                 <label class="form-label small fw-semibold">
                                     Urutkan Tanggal
                                 </label>
 
                                 <select name="sort_tanggal" class="form-select auto-filter">
-
-                                    <option
-                                        value="desc"
-                                        @selected(request('sort_tanggal', 'desc') === 'desc')
-                                    >
+                                    <option value="desc" @selected(request('sort_tanggal', 'desc') === 'desc')>
                                         Terbaru
                                     </option>
 
-                                    <option
-                                        value="asc"
-                                        @selected(request('sort_tanggal') === 'asc')
-                                    >
+                                    <option value="asc" @selected(request('sort_tanggal') === 'asc')>
                                         Terlama
                                     </option>
-
                                 </select>
-
                             </div>
 
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">
+                                    Jumlah Data
+                                </label>
+
+                                <select name="per_page" class="form-select auto-filter">
+                                    @foreach([10, 15, 20, 25, 30, 75] as $jumlah)
+                                        <option
+                                            value="{{ $jumlah }}"
+                                            @selected((int) request('per_page', 10) === $jumlah)
+                                        >
+                                            {{ $jumlah }} Data
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
                         </div>
 
-
-                        {{-- RESET FILTER --}}
                         <div class="d-flex justify-content-end mt-3">
-
                             <a
                                 href="{{ route('halaman.tengah') }}"
                                 id="resetFilter"
@@ -631,30 +528,20 @@
                                 <i class="bi bi-arrow-counterclockwise"></i>
                                 Reset Filter
                             </a>
-
                         </div>
-
                     </form>
-
                 @endif
-
-
 
                 {{-- AKSI HAPUS DATA UTAMA --}}
                 @if($user->role === 'admin')
-
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-
                         <label class="d-flex align-items-center gap-2 mb-0">
-
                             <input type="checkbox" id="pilihSemuaUtama">
 
                             <span class="fw-semibold small">
                                 Pilih Semua Data
                             </span>
-
                         </label>
-
 
                         <form
                             action="{{ route('pendaftaran.delete') }}"
@@ -662,7 +549,6 @@
                             id="formHapusUtama"
                             class="mb-0"
                         >
-
                             @csrf
                             @method('DELETE')
 
@@ -676,19 +562,12 @@
                                 <i class="bi bi-trash"></i>
                                 Hapus Data Terpilih
                             </button>
-
                         </form>
-
                     </div>
-
                 @endif
 
-
-
-                {{-- AREA TABEL DAN LOADER --}}
+                {{-- AREA TABEL --}}
                 <div id="areaTabel" class="position-relative">
-
-                    {{-- LOADER --}}
                     <div
                         id="loaderTabel"
                         class="position-absolute top-0 start-0 w-100 h-100 d-none align-items-center justify-content-center"
@@ -698,155 +577,204 @@
                             min-height: 180px;
                         "
                     >
-
                         <div class="text-center">
-
                             <div class="spinner-border text-primary" role="status"></div>
 
                             <div class="small text-muted mt-2">
                                 Memuat data...
                             </div>
-
                         </div>
-
                     </div>
 
-
-                    {{-- ISI TABEL --}}
                     <div id="isiTabel">
-
                         @include('partials.tabel-pendaftaran')
-
                     </div>
-
                 </div>
-
-
             </div>
-
         </div>
-
     </div>
-
 </div>
 
-
-{{-- MODAL EDIT & KONFIRMASI ADMIN DI TENGAH LAYAR --}}
+{{-- MODAL ADMIN --}}
 @if($user->role === 'admin')
-<div class="modal fade" id="modalEditAdmin" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content">
-            <form id="formEditAdmin" method="POST" action="">
-                @csrf
-                @method('PUT')
+    <div class="modal fade" id="modalEditAdmin" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <form id="formEditAdmin" method="POST" action="">
+                    @csrf
+                    @method('PUT')
 
-                <div class="modal-header align-items-center justify-content-between">
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="modal-icon-badge">
-                            <i class="bi bi-pencil-square"></i>
-                        </span>
-                        <div>
-                            <h5 class="modal-title fw-bold mb-0">Edit & Konfirmasi Data Pendaftaran</h5>
-                            <small class="text-muted">Periksa kembali data sebelum disimpan ke database</small>
+                    <div class="modal-header align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="modal-icon-badge">
+                                <i class="bi bi-pencil-square"></i>
+                            </span>
+
+                            <div>
+                                <h5 class="modal-title fw-bold mb-0">
+                                    Edit & Konfirmasi Data Pendaftaran
+                                </h5>
+
+                                <small class="text-muted">
+                                    Periksa kembali data sebelum disimpan ke database
+                                </small>
+                            </div>
                         </div>
+
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                </div>
 
-                <div class="modal-body">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="adminEditNik" class="form-label small fw-semibold">NIK (16 Digit)</label>
-                            <input type="text" name="nik" id="adminEditNik" class="form-control" maxlength="16" required>
-                        </div>
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="adminEditNik" class="form-label small fw-semibold">
+                                    NIK (16 Digit)
+                                </label>
 
-                        <div class="col-md-6">
-                            <label for="adminEditNamaKk" class="form-label small fw-semibold">Nama Kepala Keluarga</label>
-                            <input type="text" name="nama_kepala_keluarga" id="adminEditNamaKk" class="form-control" required>
-                        </div>
+                                <input
+                                    type="text"
+                                    name="nik"
+                                    id="adminEditNik"
+                                    class="form-control"
+                                    maxlength="16"
+                                    required
+                                >
+                            </div>
 
-                        <div class="col-md-6">
-                            <label for="adminEditLayanan" class="form-label small fw-semibold">Program / Jenis Layanan</label>
-                            <select name="jenis_layanan" id="adminEditLayanan" class="form-select" required>
-                                <option value="Pendataan Keluarga (PK)">Pendataan Keluarga (PK)</option>
-                                <option value="Layanan KB">Layanan KB</option>
-                                <option value="Bina Keluarga Balita (BKB)">Bina Keluarga Balita (BKB)</option>
-                            </select>
-                        </div>
+                            <div class="col-md-6">
+                                <label for="adminEditNamaKk" class="form-label small fw-semibold">
+                                    Nama Kepala Keluarga
+                                </label>
 
-                        <div class="col-md-6">
-                            <label for="adminEditStatus" class="form-label small fw-semibold">Status</label>
-                            <select name="status" id="adminEditStatus" class="form-select">
-                                <option value="Menunggu">Menunggu</option>
-                                <option value="Disetujui">Disetujui</option>
-                                <option value="Ditolak">Ditolak</option>
-                            </select>
-                        </div>
+                                <input
+                                    type="text"
+                                    name="nama_kepala_keluarga"
+                                    id="adminEditNamaKk"
+                                    class="form-control"
+                                    required
+                                >
+                            </div>
 
-                        <div class="col-12">
-                            <label for="adminEditAlamat" class="form-label small fw-semibold">Alamat</label>
-                            <textarea name="alamat" id="adminEditAlamat" rows="2" class="form-control" required></textarea>
-                        </div>
+                            <div class="col-md-6">
+                                <label for="adminEditLayanan" class="form-label small fw-semibold">
+                                    Program / Jenis Layanan
+                                </label>
 
-                        <div class="col-12">
-                            <div class="alert-soft-info small p-3 mb-0 d-flex align-items-center gap-2">
-                                <i class="bi bi-info-circle text-primary fs-6"></i>
-                                <span>Klik <strong>Ya, Simpan Perubahan</strong> untuk memperbarui data utama ini.</span>
+                                <select name="jenis_layanan" id="adminEditLayanan" class="form-select" required>
+                                    <option value="Pendataan Keluarga (PK)">Pendataan Keluarga (PK)</option>
+                                    <option value="Layanan KB">Layanan KB</option>
+                                    <option value="Bina Keluarga Balita (BKB)">Bina Keluarga Balita (BKB)</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="adminEditStatus" class="form-label small fw-semibold">
+                                    Status
+                                </label>
+
+                                <select name="status" id="adminEditStatus" class="form-select">
+                                    <option value="Menunggu">Menunggu</option>
+                                    <option value="Disetujui">Disetujui</option>
+                                    <option value="Ditolak">Ditolak</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="adminEditAlamat" class="form-label small fw-semibold">
+                                    Alamat
+                                </label>
+
+                                <textarea
+                                    name="alamat"
+                                    id="adminEditAlamat"
+                                    rows="2"
+                                    class="form-control"
+                                    required
+                                ></textarea>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="alert-soft-info small p-3 mb-0 d-flex align-items-center gap-2">
+                                    <i class="bi bi-info-circle text-primary fs-6"></i>
+
+                                    <span>
+                                        Klik <strong>Ya, Simpan Perubahan</strong>
+                                        untuk memperbarui data utama ini.
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">
+                            Batal
+                        </button>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i>
+                            Ya, Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalHapusAdmin" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header py-3">
+                    <h6 class="modal-title fw-bold mb-0">Konfirmasi Hapus</h6>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
 
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-lg"></i> Ya, Simpan Perubahan
+                <div class="modal-body py-3">
+                    <p id="teksKonfirmasiHapus" class="small mb-1"></p>
+
+                    <div class="text-muted small">
+                        Data yang dihapus tidak dapat dikembalikan.
+                    </div>
+                </div>
+
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">
+                        Batal
+                    </button>
+
+                    <button type="button" id="btnKonfirmasiHapusSubmit" class="btn btn-sm btn-danger">
+                        Ya, Hapus
                     </button>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
-</div>
 
-{{-- MODAL KONFIRMASI HAPUS SEDERHANA --}}
-<div class="modal fade" id="modalHapusAdmin" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content">
-            <div class="modal-header py-3">
-                <h6 class="modal-title fw-bold mb-0">Konfirmasi Hapus</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-            </div>
-            <div class="modal-body py-3">
-                <p id="teksKonfirmasiHapus" class="small mb-1"></p>
-                <div class="text-muted small">Data yang dihapus tidak dapat dikembalikan.</div>
-            </div>
-            <div class="modal-footer py-2">
-                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="button" id="btnKonfirmasiHapusSubmit" class="btn btn-sm btn-danger">Ya, Hapus</button>
-            </div>
-        </div>
-    </div>
-</div>
+    <div class="position-fixed top-50 start-50 translate-middle" style="z-index: 1090;">
+        <div
+            id="notifCustomTengah"
+            class="toast align-items-center"
+            role="alert"
+            aria-live="assertive"
+            aria-atomic="true"
+        >
+            <div class="d-flex align-items-center justify-content-between gap-2">
+                <span id="pesanNotifCustom" class="small">
+                    Pilih minimal satu data yang ingin dihapus.
+                </span>
 
-{{-- NOTIFIKASI SEDERHANA DI TENGAH --}}
-<div class="position-fixed top-50 start-50 translate-middle" style="z-index: 1090;">
-    <div id="notifCustomTengah" class="toast align-items-center" role="alert" aria-live="assertive" aria-atomic="true">
-        <div class="d-flex align-items-center justify-content-between gap-2">
-            <span id="pesanNotifCustom" class="small">Pilih minimal satu data yang ingin dihapus.</span>
-            <button type="button" class="btn-close btn-sm" data-bs-dismiss="toast" aria-label="Tutup"></button>
+                <button type="button" class="btn-close btn-sm" data-bs-dismiss="toast" aria-label="Tutup"></button>
+            </div>
         </div>
     </div>
-</div>
 @endif
-
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-
-{{-- JAVASCRIPT KHUSUS ADMIN --}}
 @if($user->role === 'admin')
-
 <script>
+document.addEventListener('DOMContentLoaded', function () {
 
     const filterForm = document.getElementById('filterForm');
     const isiTabel = document.getElementById('isiTabel');
@@ -856,12 +784,9 @@
     let searchTimer = null;
     let requestController = null;
 
-
-    // ==========================================
-    // NOTIFIKASI SEDERHANA DI TENGAH LAYAR
-    // ==========================================
-
+    // NOTIFIKASI
     const notifEl = document.getElementById('notifCustomTengah');
+
     const notifInstance = notifEl
         ? new bootstrap.Toast(notifEl, { delay: 2500 })
         : null;
@@ -878,11 +803,7 @@
         }
     }
 
-
-    // ==========================================
-    // LOADER TABEL
-    // ==========================================
-
+    // LOADER
     function tampilkanLoader() {
         loaderTabel.classList.remove('d-none');
         loaderTabel.classList.add('d-flex');
@@ -893,19 +814,19 @@
         loaderTabel.classList.remove('d-flex');
     }
 
-    // ==========================================
-    // PASANG TOMBOL EDIT 
-    // ==========================================
-
+    // ROUTE EDIT
     const updateRouteTemplate = @json(route('pendaftaran.update', ['pendaftaran' => '__ID__']));
 
     function pasangTombolEditTabel() {
-        const table = isiTabel ? isiTabel.querySelector('table') : null;
+        const table = isiTabel.querySelector('table');
+
         if (!table) return;
 
         const theadRow = table.querySelector('thead tr');
+
         if (theadRow) {
             const lastTh = theadRow.lastElementChild;
+
             if (lastTh && !lastTh.dataset.mergedAksi) {
                 lastTh.setAttribute('colspan', '2');
                 lastTh.classList.add('text-center');
@@ -915,10 +836,13 @@
 
         table.querySelectorAll('tbody tr').forEach(function(tr) {
             if (tr.querySelector('.btn-edit-admin')) return;
+
             const checkbox = tr.querySelector('.checkbox-utama');
+
             if (!checkbox) return;
 
             const cells = tr.querySelectorAll('td');
+
             const nikText = (cells[2]?.textContent || '').trim();
             const namaText = (cells[3]?.textContent || '').trim();
             const layananText = (cells[4]?.textContent || '').trim();
@@ -929,6 +853,7 @@
             td.className = 'text-center align-middle';
 
             const btn = document.createElement('button');
+
             btn.type = 'button';
             btn.className = 'btn btn-sm btn-warning rounded-3 btn-edit-admin';
             btn.dataset.action = updateRouteTemplate.replace('__ID__', checkbox.value);
@@ -936,7 +861,10 @@
             btn.dataset.namaKk = namaText === '-' ? '' : namaText;
             btn.dataset.layanan = layananText === '-' ? 'Pendataan Keluarga (PK)' : layananText;
             btn.dataset.alamat = alamatText === '-' ? '' : alamatText;
-            btn.dataset.status = ['Menunggu', 'Disetujui', 'Ditolak'].includes(statusText) ? statusText : 'Menunggu';
+            btn.dataset.status = ['Menunggu', 'Disetujui', 'Ditolak'].includes(statusText)
+                ? statusText
+                : 'Menunggu';
+
             btn.setAttribute('aria-label', 'Edit');
             btn.setAttribute('title', 'Edit');
             btn.innerHTML = '<i class="bi bi-pencil"></i>';
@@ -946,12 +874,8 @@
         });
     }
 
-
-    // ==========================================
-    // MEMUAT TABEL TANPA RELOAD HALAMAN
-    // ==========================================
-
-    async function muatTabel() {
+    // MEMUAT TABEL AJAX
+    async function muatTabel(urlKhusus = null) {
 
         if (requestController) {
             requestController.abort();
@@ -961,17 +885,21 @@
 
         const controllerSaatIni = requestController;
 
-        const formData = new FormData(filterForm);
-        const params = new URLSearchParams(formData);
+        let url;
 
-        const url = filterForm.action + '?' + params.toString();
+        if (urlKhusus) {
+            url = urlKhusus;
+        } else {
+            const formData = new FormData(filterForm);
+            const params = new URLSearchParams(formData);
+
+            url = filterForm.action + '?' + params.toString();
+        }
 
         tampilkanLoader();
 
         try {
-
             const response = await fetch(url, {
-
                 method: 'GET',
 
                 headers: {
@@ -980,7 +908,6 @@
                 },
 
                 signal: controllerSaatIni.signal
-
             });
 
             if (!response.ok) {
@@ -1002,92 +929,62 @@
             }
 
         } catch (error) {
-
             if (error.name !== 'AbortError') {
                 console.error(error);
                 tampilkanNotifCustom('Terjadi kesalahan saat memuat data.');
             }
-
         } finally {
-
             if (requestController === controllerSaatIni) {
                 sembunyikanLoader();
             }
-
         }
-
     }
 
+    // KLIK PAGINATION AJAX
+    isiTabel.addEventListener('click', function(event) {
+        const link = event.target.closest('.pagination a');
 
+        if (!link) return;
 
-    // ==========================================
-    // FILTER STATUS, PROGRAM, DAN TANGGAL
-    // ==========================================
+        event.preventDefault();
 
+        muatTabel(link.href);
+    });
+
+    // FILTER OTOMATIS
     filterForm.querySelectorAll(
         '.auto-filter, input[name="tanggal"]'
     ).forEach(function(element) {
-
         element.addEventListener('change', function() {
-
             clearTimeout(searchTimer);
-
             muatTabel();
-
         });
-
     });
 
-
-
-    // ==========================================
     // PENCARIAN OTOMATIS
-    // ==========================================
-
-    const searchInput = filterForm.querySelector(
-        'input[name="search"]'
-    );
+    const searchInput = filterForm.querySelector('input[name="search"]');
 
     if (searchInput) {
-
         searchInput.addEventListener('input', function() {
-
             clearTimeout(searchTimer);
 
             searchTimer = setTimeout(function() {
-
                 muatTabel();
-
             }, 500);
-
         });
-
     }
 
-
-
-    // ==========================================
-    // MENCEGAH FORM FILTER RELOAD HALAMAN
-    // ==========================================
-
+    // SUBMIT FILTER
     filterForm.addEventListener('submit', function(event) {
-
         event.preventDefault();
 
         clearTimeout(searchTimer);
 
         muatTabel();
-
     });
 
-
-
-    // ==========================================
     // RESET FILTER
-    // ==========================================
-
     tombolReset.addEventListener('click', function(event) {
-
         event.preventDefault();
 
         filterForm.querySelector('[name="search"]').value = '';
@@ -1095,145 +992,105 @@
         filterForm.querySelector('[name="status"]').value = '';
         filterForm.querySelector('[name="program"]').value = '';
         filterForm.querySelector('[name="sort_tanggal"]').value = 'desc';
+        filterForm.querySelector('[name="per_page"]').value = '10';
 
         clearTimeout(searchTimer);
 
         muatTabel();
-
     });
 
-
-
-    // ==========================================
     // PILIH SEMUA DATA
-    // ==========================================
-
     document.addEventListener('change', function(event) {
 
         if (event.target.id === 'pilihSemuaUtama') {
-
             document.querySelectorAll('.checkbox-utama').forEach(function(checkbox) {
                 checkbox.checked = event.target.checked;
             });
-
         }
 
         if (event.target.classList.contains('checkbox-utama')) {
-
             const semuaCheckbox = document.querySelectorAll('.checkbox-utama');
             const pilihSemua = document.getElementById('pilihSemuaUtama');
 
             if (pilihSemua) {
-
                 pilihSemua.checked =
                     semuaCheckbox.length > 0 &&
                     [...semuaCheckbox].every(function(item) {
                         return item.checked;
                     });
-
             }
-
         }
-
     });
 
+    // AJAX UPDATE STATUS
+    document.addEventListener('focusin', function(event) {
+        const select = event.target.closest('.form-status-ajax select');
 
-
-    // ==========================================
-// AJAX UPDATE STATUS
-// ==========================================
-
-document.addEventListener('change', async function(event) {
-
-    const select = event.target.closest('.form-status-ajax select');
-
-    if (!select) return;
-
-    const form = select.closest('form');
-
-    if (!form) return;
-
-    const statusBaru = select.value;
-    const statusLama = select.dataset.statusSebelumnya || '';
-
-    select.disabled = true;
-
-    tampilkanLoader();
-
-    try {
-
-        const formData = new FormData(form);
-
-        // Pastikan status dan method terkirim
-        formData.set('status', statusBaru);
-        formData.set('_method', 'PATCH');
-
-        const response = await fetch(form.action, {
-
-            method: 'POST',
-
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            },
-
-            body: formData
-
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(
-                result.message || 'Status gagal diperbarui.'
-            );
+        if (select) {
+            select.dataset.statusSebelumnya = select.value;
         }
+    });
 
-        tampilkanNotifCustom(
-            result.message || 'Status berhasil diperbarui.'
-        );
+    document.addEventListener('change', async function(event) {
+        const select = event.target.closest('.form-status-ajax select');
 
-        // Perbarui tabel tanpa reload halaman
-        await muatTabel();
+        if (!select) return;
 
-    } catch (error) {
+        const form = select.closest('form');
 
-        console.error(error);
+        if (!form) return;
 
-        select.value = statusLama;
+        const statusBaru = select.value;
+        const statusLama = select.dataset.statusSebelumnya || '';
 
-        tampilkanNotifCustom(
-            error.message || 'Gagal memperbarui status.'
-        );
+        select.disabled = true;
 
-    } finally {
+        tampilkanLoader();
 
-        select.disabled = false;
+        try {
+            const formData = new FormData(form);
 
-        sembunyikanLoader();
+            formData.set('status', statusBaru);
+            formData.set('_method', 'PATCH');
 
-    }
+            const response = await fetch(form.action, {
+                method: 'POST',
 
-});
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
 
+                body: formData
+            });
 
-// Simpan status awal sebelum dropdown berubah
-document.addEventListener('focusin', function(event) {
+            const result = await response.json();
 
-    const select = event.target.closest('.form-status-ajax select');
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Status gagal diperbarui.');
+            }
 
-    if (select) {
-        select.dataset.statusSebelumnya = select.value;
-    }
+            tampilkanNotifCustom(
+                result.message || 'Status berhasil diperbarui.'
+            );
 
-});
+            await muatTabel();
 
+        } catch (error) {
+            console.error(error);
 
+            select.value = statusLama;
 
-    // ==========================================
+            tampilkanNotifCustom(
+                error.message || 'Gagal memperbarui status.'
+            );
+        } finally {
+            select.disabled = false;
+            sembunyikanLoader();
+        }
+    });
+
     // MODAL EDIT ADMIN
-    // ==========================================
-
     const modalAdminEl = document.getElementById('modalEditAdmin');
 
     const modalAdmin = modalAdminEl
@@ -1242,9 +1099,7 @@ document.addEventListener('focusin', function(event) {
 
     const formEditAdmin = document.getElementById('formEditAdmin');
 
-
     document.addEventListener('click', function(event) {
-
         const btn = event.target.closest('.btn-edit-admin');
 
         if (!btn || !modalAdmin || !formEditAdmin) return;
@@ -1252,29 +1107,20 @@ document.addEventListener('focusin', function(event) {
         formEditAdmin.action = btn.dataset.action;
 
         document.getElementById('adminEditNik').value = btn.dataset.nik ?? '';
-
-        document.getElementById('adminEditNamaKk').value =
-            btn.dataset.namaKk ?? '';
+        document.getElementById('adminEditNamaKk').value = btn.dataset.namaKk ?? '';
 
         document.getElementById('adminEditLayanan').value =
             btn.dataset.layanan ?? 'Pendataan Keluarga (PK)';
 
-        document.getElementById('adminEditAlamat').value =
-            btn.dataset.alamat ?? '';
+        document.getElementById('adminEditAlamat').value = btn.dataset.alamat ?? '';
 
         document.getElementById('adminEditStatus').value =
             btn.dataset.status || 'Menunggu';
 
         modalAdmin.show();
-
     });
 
-
-
-    // ==========================================
-    // KONFIRMASI HAPUS DATA UTAMA
-    // ==========================================
-
+    // KONFIRMASI HAPUS DATA
     const modalHapusEl = document.getElementById('modalHapusAdmin');
 
     const modalHapus = modalHapusEl
@@ -1288,22 +1134,15 @@ document.addEventListener('focusin', function(event) {
 
     let dataIdsTerpilihUntukHapus = [];
 
-
-    // Fungsi dipanggil dari onclick tombol hapus
     window.konfirmasiHapusUtama = function() {
-
-        const terpilih = document.querySelectorAll(
-            '.checkbox-utama:checked'
-        );
+        const terpilih = document.querySelectorAll('.checkbox-utama:checked');
 
         if (terpilih.length === 0) {
-
             tampilkanNotifCustom(
                 'Pilih minimal satu data yang ingin dihapus.'
             );
 
             return false;
-
         }
 
         dataIdsTerpilihUntukHapus = [...terpilih].map(function(checkbox) {
@@ -1313,11 +1152,9 @@ document.addEventListener('focusin', function(event) {
         const teksKonfirmasi = document.getElementById('teksKonfirmasiHapus');
 
         if (teksKonfirmasi) {
-
             teksKonfirmasi.textContent =
                 'Hapus ' + terpilih.length +
                 ' data terpilih dari Data Utama?';
-
         }
 
         if (modalHapus) {
@@ -1325,17 +1162,10 @@ document.addEventListener('focusin', function(event) {
         }
 
         return false;
-
     };
 
-
-
-    // ==========================================
     // AJAX HAPUS DATA TERPILIH
-    // ==========================================
-
     if (btnKonfirmasiHapusSubmit && formHapusUtama) {
-
         btnKonfirmasiHapusSubmit.addEventListener('click', async function() {
 
             if (dataIdsTerpilihUntukHapus.length === 0) {
@@ -1349,19 +1179,15 @@ document.addEventListener('focusin', function(event) {
             tampilkanLoader();
 
             try {
-
                 const formData = new FormData(formHapusUtama);
 
-                // Hapus input lama jika ada
                 formData.delete('data_ids[]');
 
-                // Masukkan ID yang dipilih
                 dataIdsTerpilihUntukHapus.forEach(function(id) {
                     formData.append('data_ids[]', id);
                 });
 
                 const response = await fetch(formHapusUtama.action, {
-
                     method: 'POST',
 
                     headers: {
@@ -1370,35 +1196,28 @@ document.addEventListener('focusin', function(event) {
                     },
 
                     body: formData
-
                 });
 
                 const result = await response.json();
 
                 if (!response.ok || !result.success) {
-                    throw new Error(
-                        result.message || 'Data gagal dihapus.'
-                    );
+                    throw new Error(result.message || 'Data gagal dihapus.');
                 }
 
-                // Tutup modal
                 if (modalHapus) {
                     modalHapus.hide();
                 }
 
-                // Kosongkan ID terpilih
                 dataIdsTerpilihUntukHapus = [];
 
                 document.getElementById('idHapusUtama').innerHTML = '';
 
-                // Reset checkbox pilih semua
                 const pilihSemua = document.getElementById('pilihSemuaUtama');
 
                 if (pilihSemua) {
                     pilihSemua.checked = false;
                 }
 
-                // Perbarui tabel tanpa reload halaman
                 await muatTabel();
 
                 tampilkanNotifCustom(
@@ -1406,36 +1225,24 @@ document.addEventListener('focusin', function(event) {
                 );
 
             } catch (error) {
-
                 console.error(error);
 
                 tampilkanNotifCustom(
                     error.message || 'Gagal menghapus data.'
                 );
-
             } finally {
-
                 sembunyikanLoader();
-
                 tombol.disabled = false;
-
             }
-
         });
-
     }
 
-
-    // ==========================================
-    // INISIALISASI TABEL
-    // ==========================================
-
+    // INISIALISASI
     pasangTombolEditTabel();
 
+});
 </script>
-
 @endif
-
 
 </body>
 </html>
