@@ -350,44 +350,65 @@ class BkkbnPortalController extends Controller
     // UPDATE STATUS
     // =========================
 
-    public function updateStatus(Request $request, Pendaftaran $pendaftaran)
-    {
-        if (Auth::user()->role !== 'admin') {
-            abort(403);
-        }
-
-        $request->validate([
-            'status' => 'required|in:Menunggu,Disetujui,Ditolak',
-        ]);
-
-        $pendaftaran->update([
-            'status' => $request->status,
-        ]);
-
-        return back()->with('status', 'Status pengajuan diperbarui.');
+    
+public function updateStatus(Request $request, Pendaftaran $pendaftaran)
+{
+    if (Auth::user()->role !== 'admin') {
+        abort(403);
     }
+
+    $validated = $request->validate([
+        'status' => 'required|in:Menunggu,Disetujui,Ditolak',
+    ]);
+
+    $pendaftaran->update([
+        'status' => $validated['status'],
+    ]);
+
+    // Jika request AJAX, kirim respons JSON
+    if ($request->expectsJson()) {
+        return response()->json([
+            'success' => true,
+            'message' => 'Status pendaftaran berhasil diperbarui.',
+        ]);
+    }
+
+    return back()->with('status', 'Status pengajuan diperbarui.');
+}
+
 
 
     // =========================
     // HAPUS DATA UTAMA TERPILIH
     // =========================
 
-    public function deletePendaftaran(Request $request)
-    {
-        if (Auth::user()->role !== 'admin') {
-            abort(403);
-        }
-
-        $request->validate([
-            'data_ids' => 'required|array|min:1',
-            'data_ids.*' => 'required|integer|distinct|exists:pendaftarans,id',
-        ]);
-
-        $jumlah = Pendaftaran::whereIn('id', $request->data_ids)->delete();
-
-        return redirect()->route('halaman.tengah')
-            ->with('success', "{$jumlah} data pendaftaran berhasil dihapus dari Data Utama.");
+    
+public function deletePendaftaran(Request $request)
+{
+    if (Auth::user()->role !== 'admin') {
+        abort(403);
     }
+
+    $validated = $request->validate([
+        'data_ids' => 'required|array|min:1',
+        'data_ids.*' => 'required|integer|distinct|exists:pendaftarans,id',
+    ]);
+
+    $jumlah = Pendaftaran::whereIn('id', $validated['data_ids'])->delete();
+
+    // Jika request AJAX, kirim respons JSON
+    if ($request->expectsJson()) {
+        return response()->json([
+            'success' => true,
+            'message' => "{$jumlah} data pendaftaran berhasil dihapus.",
+            'jumlah' => $jumlah,
+        ]);
+    }
+
+    return redirect()->route('halaman.tengah')
+        ->with('success', "{$jumlah} data pendaftaran berhasil dihapus dari Data Utama.");
+}
+
 
 
     // =========================

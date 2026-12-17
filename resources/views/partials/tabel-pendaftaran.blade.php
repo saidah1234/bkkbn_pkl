@@ -1,10 +1,8 @@
+
 <div class="table-responsive table-scroll-box">
-
     <table class="table table-hover table-bordered align-middle mb-0 table-pastel">
-
         <thead>
             <tr>
-
                 @if($user->role === 'admin')
                     <th class="checkbox-column">Pilih</th>
                 @endif
@@ -19,12 +17,10 @@
                 @if($user->role === 'admin')
                     <th>Aksi</th>
                 @endif
-
             </tr>
         </thead>
 
         <tbody>
-
             @forelse($items as $item)
 
                 @php
@@ -36,7 +32,6 @@
                 @endphp
 
                 <tr>
-
                     @if($user->role === 'admin')
                         <td class="checkbox-column">
                             <input
@@ -77,10 +72,10 @@
 
                     @if($user->role === 'admin')
                         <td class="col-nowrap">
-
                             <form
                                 action="{{ route('pendaftaran.status', $item->id) }}"
                                 method="POST"
+                                class="form-status-ajax"
                             >
                                 @csrf
                                 @method('PATCH')
@@ -88,7 +83,7 @@
                                 <select
                                     name="status"
                                     class="form-select form-select-sm aksi-select"
-                                    onchange="this.form.submit()"
+                                    aria-label="Ubah status pendaftaran"
                                 >
                                     <option
                                         value="Menunggu"
@@ -111,31 +106,22 @@
                                         Ditolak
                                     </option>
                                 </select>
-
                             </form>
-
                         </td>
                     @endif
-
                 </tr>
 
             @empty
-
                 <tr>
                     <td
                         colspan="{{ $user->role === 'admin' ? 8 : 6 }}"
                         class="text-center text-muted py-4"
                     >
                         <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-
                         Tidak ada data pendaftaran yang sesuai.
                     </td>
                 </tr>
-
             @endforelse
-
         </tbody>
-
     </table>
-
 </div>

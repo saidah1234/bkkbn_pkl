@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -861,14 +862,35 @@
     // ==========================================
 
     const notifEl = document.getElementById('notifCustomTengah');
-    const notifInstance = notifEl ? new bootstrap.Toast(notifEl, { delay: 2500 }) : null;
+    const notifInstance = notifEl
+        ? new bootstrap.Toast(notifEl, { delay: 2500 })
+        : null;
 
     function tampilkanNotifCustom(pesan) {
         const teksEl = document.getElementById('pesanNotifCustom');
-        if (teksEl) teksEl.textContent = pesan;
+
+        if (teksEl) {
+            teksEl.textContent = pesan;
+        }
+
         if (notifInstance) {
             notifInstance.show();
         }
+    }
+
+
+    // ==========================================
+    // LOADER TABEL
+    // ==========================================
+
+    function tampilkanLoader() {
+        loaderTabel.classList.remove('d-none');
+        loaderTabel.classList.add('d-flex');
+    }
+
+    function sembunyikanLoader() {
+        loaderTabel.classList.add('d-none');
+        loaderTabel.classList.remove('d-flex');
     }
 
 
@@ -880,9 +902,11 @@
 
     function pasangTombolEditTabel() {
         const table = isiTabel ? isiTabel.querySelector('table') : null;
+
         if (!table) return;
 
         const theadRow = table.querySelector('thead tr');
+
         if (theadRow && !theadRow.querySelector('.th-aksi-edit')) {
             const th = document.createElement('th');
             th.className = 'th-aksi-edit';
@@ -891,11 +915,15 @@
         }
 
         table.querySelectorAll('tbody tr').forEach(function(tr) {
+
             if (tr.querySelector('.btn-edit-admin')) return;
+
             const checkbox = tr.querySelector('.checkbox-utama');
+
             if (!checkbox) return;
 
             const cells = tr.querySelectorAll('td');
+
             const nikText = (cells[2]?.textContent || '').trim();
             const namaText = (cells[3]?.textContent || '').trim();
             const layananText = (cells[4]?.textContent || '').trim();
@@ -903,19 +931,27 @@
             const statusText = (cells[6]?.textContent || 'Menunggu').trim();
 
             const td = document.createElement('td');
+
             const btn = document.createElement('button');
+
             btn.type = 'button';
             btn.className = 'btn btn-sm btn-warning rounded-3 btn-edit-admin';
+
             btn.dataset.action = updateRouteTemplate.replace('__ID__', checkbox.value);
             btn.dataset.nik = nikText === '-' ? '' : nikText;
             btn.dataset.namaKk = namaText === '-' ? '' : namaText;
             btn.dataset.layanan = layananText === '-' ? 'Pendataan Keluarga (PK)' : layananText;
             btn.dataset.alamat = alamatText === '-' ? '' : alamatText;
-            btn.dataset.status = ['Menunggu', 'Disetujui', 'Ditolak'].includes(statusText) ? statusText : 'Menunggu';
+
+            btn.dataset.status = ['Menunggu', 'Disetujui', 'Ditolak'].includes(statusText)
+                ? statusText
+                : 'Menunggu';
+
             btn.innerHTML = '<i class="bi bi-pencil-square"></i> Edit';
 
             td.appendChild(btn);
             tr.appendChild(td);
+
         });
     }
 
@@ -926,7 +962,6 @@
 
     async function muatTabel() {
 
-        // Batalkan request sebelumnya
         if (requestController) {
             requestController.abort();
         }
@@ -935,15 +970,12 @@
 
         const controllerSaatIni = requestController;
 
-        // Ambil nilai filter
         const formData = new FormData(filterForm);
         const params = new URLSearchParams(formData);
 
         const url = filterForm.action + '?' + params.toString();
 
-        // Tampilkan loader
-        loaderTabel.classList.remove('d-none');
-        loaderTabel.classList.add('d-flex');
+        tampilkanLoader();
 
         try {
 
@@ -966,14 +998,12 @@
 
             const html = await response.text();
 
-            // Ganti tabel saja
             isiTabel.innerHTML = html;
+
             pasangTombolEditTabel();
 
-            // Perbarui URL tanpa reload
             window.history.replaceState({}, '', url);
 
-            // Reset checkbox pilih semua
             const pilihSemua = document.getElementById('pilihSemuaUtama');
 
             if (pilihSemua) {
@@ -983,21 +1013,14 @@
         } catch (error) {
 
             if (error.name !== 'AbortError') {
-
                 console.error(error);
-
                 tampilkanNotifCustom('Terjadi kesalahan saat memuat data.');
-
             }
 
         } finally {
 
-            // Hanya request terbaru yang menyembunyikan loader
             if (requestController === controllerSaatIni) {
-
-                loaderTabel.classList.add('d-none');
-                loaderTabel.classList.remove('d-flex');
-
+                sembunyikanLoader();
             }
 
         }
@@ -1077,13 +1100,9 @@
         event.preventDefault();
 
         filterForm.querySelector('[name="search"]').value = '';
-
         filterForm.querySelector('[name="tanggal"]').value = '';
-
         filterForm.querySelector('[name="status"]').value = '';
-
         filterForm.querySelector('[name="program"]').value = '';
-
         filterForm.querySelector('[name="sort_tanggal"]').value = 'desc';
 
         clearTimeout(searchTimer);
@@ -1100,23 +1119,17 @@
 
     document.addEventListener('change', function(event) {
 
-        // Checkbox pilih semua
         if (event.target.id === 'pilihSemuaUtama') {
 
             document.querySelectorAll('.checkbox-utama').forEach(function(checkbox) {
-
                 checkbox.checked = event.target.checked;
-
             });
 
         }
 
-
-        // Checkbox masing-masing data
         if (event.target.classList.contains('checkbox-utama')) {
 
             const semuaCheckbox = document.querySelectorAll('.checkbox-utama');
-
             const pilihSemua = document.getElementById('pilihSemuaUtama');
 
             if (pilihSemua) {
@@ -1124,9 +1137,7 @@
                 pilihSemua.checked =
                     semuaCheckbox.length > 0 &&
                     [...semuaCheckbox].every(function(item) {
-
                         return item.checked;
-
                     });
 
             }
@@ -1138,25 +1149,124 @@
 
 
     // ==========================================
-    // MODAL EDIT & KONFIRMASI ADMIN
+    // AJAX UPDATE STATUS
+    // ==========================================
+
+    // Simpan status lama sebelum pilihan berubah
+    document.addEventListener('focusin', function(event) {
+
+        const select = event.target.closest('.form-status-ajax select');
+
+        if (select) {
+            select.dataset.statusSebelumnya = select.value;
+        }
+
+    });
+
+
+    document.addEventListener('change', async function(event) {
+
+        const select = event.target.closest('.form-status-ajax select');
+
+        if (!select) return;
+
+        const form = select.closest('form');
+
+        if (!form) return;
+
+        const statusSebelumnya = select.dataset.statusSebelumnya || '';
+
+        select.disabled = true;
+
+        tampilkanLoader();
+
+        try {
+
+            const response = await fetch(form.action, {
+
+                method: 'POST',
+
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+
+                body: new FormData(form)
+
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || 'Status gagal diperbarui.'
+                );
+            }
+
+            tampilkanNotifCustom(result.message || 'Status berhasil diperbarui.');
+
+            await muatTabel();
+
+        } catch (error) {
+
+            console.error(error);
+
+            // Kembalikan pilihan status jika gagal
+            select.value = statusSebelumnya;
+
+            tampilkanNotifCustom(
+                error.message || 'Gagal memperbarui status.'
+            );
+
+        } finally {
+
+            select.disabled = false;
+
+            sembunyikanLoader();
+
+        }
+
+    });
+
+
+
+    // ==========================================
+    // MODAL EDIT ADMIN
     // ==========================================
 
     const modalAdminEl = document.getElementById('modalEditAdmin');
-    const modalAdmin = modalAdminEl ? new bootstrap.Modal(modalAdminEl) : null;
+
+    const modalAdmin = modalAdminEl
+        ? new bootstrap.Modal(modalAdminEl)
+        : null;
+
     const formEditAdmin = document.getElementById('formEditAdmin');
 
+
     document.addEventListener('click', function(event) {
+
         const btn = event.target.closest('.btn-edit-admin');
+
         if (!btn || !modalAdmin || !formEditAdmin) return;
 
         formEditAdmin.action = btn.dataset.action;
+
         document.getElementById('adminEditNik').value = btn.dataset.nik ?? '';
-        document.getElementById('adminEditNamaKk').value = btn.dataset.namaKk ?? '';
-        document.getElementById('adminEditLayanan').value = btn.dataset.layanan ?? 'Pendataan Keluarga (PK)';
-        document.getElementById('adminEditAlamat').value = btn.dataset.alamat ?? '';
-        document.getElementById('adminEditStatus').value = btn.dataset.status || 'Menunggu';
+
+        document.getElementById('adminEditNamaKk').value =
+            btn.dataset.namaKk ?? '';
+
+        document.getElementById('adminEditLayanan').value =
+            btn.dataset.layanan ?? 'Pendataan Keluarga (PK)';
+
+        document.getElementById('adminEditAlamat').value =
+            btn.dataset.alamat ?? '';
+
+        document.getElementById('adminEditStatus').value =
+            btn.dataset.status || 'Menunggu';
 
         modalAdmin.show();
+
     });
 
 
@@ -1166,13 +1276,21 @@
     // ==========================================
 
     const modalHapusEl = document.getElementById('modalHapusAdmin');
-    const modalHapus = modalHapusEl ? new bootstrap.Modal(modalHapusEl) : null;
+
+    const modalHapus = modalHapusEl
+        ? new bootstrap.Modal(modalHapusEl)
+        : null;
+
     const formHapusUtama = document.getElementById('formHapusUtama');
-    const btnKonfirmasiHapusSubmit = document.getElementById('btnKonfirmasiHapusSubmit');
+
+    const btnKonfirmasiHapusSubmit =
+        document.getElementById('btnKonfirmasiHapusSubmit');
 
     let dataIdsTerpilihUntukHapus = [];
 
-    function konfirmasiHapusUtama() {
+
+    // Fungsi dipanggil dari onclick tombol hapus
+    window.konfirmasiHapusUtama = function() {
 
         const terpilih = document.querySelectorAll(
             '.checkbox-utama:checked'
@@ -1180,7 +1298,9 @@
 
         if (terpilih.length === 0) {
 
-            tampilkanNotifCustom('Pilih minimal satu data yang ingin dihapus.');
+            tampilkanNotifCustom(
+                'Pilih minimal satu data yang ingin dihapus.'
+            );
 
             return false;
 
@@ -1191,9 +1311,13 @@
         });
 
         const teksKonfirmasi = document.getElementById('teksKonfirmasiHapus');
+
         if (teksKonfirmasi) {
+
             teksKonfirmasi.textContent =
-                'Hapus ' + terpilih.length + ' data terpilih dari Data Utama?';
+                'Hapus ' + terpilih.length +
+                ' data terpilih dari Data Utama?';
+
         }
 
         if (modalHapus) {
@@ -1202,41 +1326,109 @@
 
         return false;
 
-    }
+    };
+
+
+
+    // ==========================================
+    // AJAX HAPUS DATA TERPILIH
+    // ==========================================
 
     if (btnKonfirmasiHapusSubmit && formHapusUtama) {
 
-        btnKonfirmasiHapusSubmit.addEventListener('click', function() {
+        btnKonfirmasiHapusSubmit.addEventListener('click', async function() {
 
-            if (dataIdsTerpilihUntukHapus.length === 0) return;
-
-            const container = document.getElementById('idHapusUtama');
-
-            container.innerHTML = '';
-
-            dataIdsTerpilihUntukHapus.forEach(function(idVal) {
-
-                const input = document.createElement('input');
-
-                input.type = 'hidden';
-
-                input.name = 'data_ids[]';
-
-                input.value = idVal;
-
-                container.appendChild(input);
-
-            });
-
-            if (modalHapus) {
-                modalHapus.hide();
+            if (dataIdsTerpilihUntukHapus.length === 0) {
+                return;
             }
 
-            formHapusUtama.submit();
+            const tombol = this;
+
+            tombol.disabled = true;
+
+            tampilkanLoader();
+
+            try {
+
+                const formData = new FormData(formHapusUtama);
+
+                // Hapus input lama jika ada
+                formData.delete('data_ids[]');
+
+                // Masukkan ID yang dipilih
+                dataIdsTerpilihUntukHapus.forEach(function(id) {
+                    formData.append('data_ids[]', id);
+                });
+
+                const response = await fetch(formHapusUtama.action, {
+
+                    method: 'POST',
+
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+
+                    body: formData
+
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || 'Data gagal dihapus.'
+                    );
+                }
+
+                // Tutup modal
+                if (modalHapus) {
+                    modalHapus.hide();
+                }
+
+                // Kosongkan ID terpilih
+                dataIdsTerpilihUntukHapus = [];
+
+                document.getElementById('idHapusUtama').innerHTML = '';
+
+                // Reset checkbox pilih semua
+                const pilihSemua = document.getElementById('pilihSemuaUtama');
+
+                if (pilihSemua) {
+                    pilihSemua.checked = false;
+                }
+
+                // Perbarui tabel tanpa reload halaman
+                await muatTabel();
+
+                tampilkanNotifCustom(
+                    result.message || 'Data berhasil dihapus.'
+                );
+
+            } catch (error) {
+
+                console.error(error);
+
+                tampilkanNotifCustom(
+                    error.message || 'Gagal menghapus data.'
+                );
+
+            } finally {
+
+                sembunyikanLoader();
+
+                tombol.disabled = false;
+
+            }
 
         });
 
     }
+
+
+    // ==========================================
+    // INISIALISASI TABEL
+    // ==========================================
 
     pasangTombolEditTabel();
 
