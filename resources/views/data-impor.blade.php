@@ -340,7 +340,6 @@
                                 <th>Status</th>
                                 <th>Validasi</th>
                                 <th>Keterangan</th>
-                                <th>Aksi</th>
                             </tr>
                         </thead>
 
@@ -410,28 +409,12 @@
                                     @endif
                                 </td>
 
-                                <td>
-                                    <button
-                                        type="button"
-                                        class="btn btn-sm btn-warning btn-edit-impor"
-                                        data-action="{{ route('data-impor.update', $item->id) }}"
-                                        data-tanggal="{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('Y-m-d') : '' }}"
-                                        data-nik="{{ $item->nik ?? '' }}"
-                                        data-nama-kk="{{ $item->nama_kepala_keluarga ?? '' }}"
-                                        data-layanan="{{ $item->jenis_layanan ?? '' }}"
-                                        data-alamat="{{ $item->alamat ?? '' }}"
-                                        data-status="{{ $item->status ?? 'Menunggu' }}"
-                                    >
-                                        <i class="bi bi-pencil-square"></i> Edit
-                                    </button>
-                                </td>
-
                             </tr>
 
                         @empty
 
                             <tr>
-                                <td colspan="11">
+                                <td colspan="10">
                                     <div class="empty-state">
                                         <i class="bi bi-inbox"></i>
                                         <h6 class="fw-bold">Data tidak ditemukan</h6>
@@ -449,70 +432,6 @@
                 </div>
 
             </form>
-        </div>
-
-        {{-- MODAL EDIT & KONFIRMASI DI TENGAH LAYAR --}}
-        <div class="modal fade" id="modalEditImpor" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <form id="formEditImpor" method="POST" action="">
-                        @csrf
-                        @method('PUT')
-
-                        <div class="modal-header">
-                            <h5 class="modal-title fw-bold">Edit & Konfirmasi Data Impor</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                        </div>
-
-                        <div class="modal-body">
-                            <div class="mb-3">
-                                <label for="editTanggal" class="form-label small fw-semibold">Tanggal</label>
-                                <input type="date" name="tanggal" id="editTanggal" class="form-control">
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="editNik" class="form-label small fw-semibold">NIK (16 Digit)</label>
-                                <input type="text" name="nik" id="editNik" class="form-control" maxlength="16">
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="editNamaKk" class="form-label small fw-semibold">Nama Kepala Keluarga</label>
-                                <input type="text" name="nama_kepala_keluarga" id="editNamaKk" class="form-control">
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="editLayanan" class="form-label small fw-semibold">Program / Jenis Layanan</label>
-                                <input type="text" name="jenis_layanan" id="editLayanan" class="form-control">
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="editAlamat" class="form-label small fw-semibold">Alamat</label>
-                                <textarea name="alamat" id="editAlamat" rows="2" class="form-control"></textarea>
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="editStatus" class="form-label small fw-semibold">Status</label>
-                                <select name="status" id="editStatus" class="form-select">
-                                    <option value="Menunggu">Menunggu</option>
-                                    <option value="Disetujui">Disetujui</option>
-                                    <option value="Ditolak">Ditolak</option>
-                                </select>
-                            </div>
-
-                            <div class="alert alert-light border small mb-0">
-                                Klik <strong>Ya, Simpan Perubahan</strong> untuk langsung memperbarui data ini.
-                            </div>
-                        </div>
-
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-check-lg"></i> Ya, Simpan Perubahan
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
         </div>
 
         {{-- FORM HAPUS --}}
@@ -606,33 +525,6 @@
         checkbox.addEventListener('change', updatePilihan);
     });
 
-    // EDIT DATA IMPOR DENGAN MODAL TENGAH (EVENT DELEGATION)
-    const modalEditEl = document.getElementById('modalEditImpor');
-    const modalEdit = new bootstrap.Modal(modalEditEl);
-    const formEditImpor = document.getElementById('formEditImpor');
-
-    const editTanggal = document.getElementById('editTanggal');
-    const editNik = document.getElementById('editNik');
-    const editNamaKk = document.getElementById('editNamaKk');
-    const editLayanan = document.getElementById('editLayanan');
-    const editAlamat = document.getElementById('editAlamat');
-    const editStatus = document.getElementById('editStatus');
-
-    document.addEventListener('click', function (e) {
-        const btn = e.target.closest('.btn-edit-impor');
-        if (!btn) return;
-
-        formEditImpor.action = btn.dataset.action;
-        editTanggal.value = btn.dataset.tanggal ?? '';
-        editNik.value = btn.dataset.nik ?? '';
-        editNamaKk.value = btn.dataset.namaKk ?? '';
-        editLayanan.value = btn.dataset.layanan ?? '';
-        editAlamat.value = btn.dataset.alamat ?? '';
-        editStatus.value = btn.dataset.status || 'Menunggu';
-
-        modalEdit.show();
-    });
-
     // PINDAHKAN DATA
     function konfirmasiPindah() {
         const jumlah = document.querySelectorAll('.data-checkbox:checked').length;
@@ -680,4 +572,4 @@
 </script>
 
 </body>
-</html> 
+</html>

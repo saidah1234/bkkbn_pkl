@@ -893,37 +893,32 @@
         loaderTabel.classList.remove('d-flex');
     }
 
-
     // ==========================================
-    // PASANG TOMBOL EDIT JIKA BELUM ADA DI PARTIAL
+    // PASANG TOMBOL EDIT 
     // ==========================================
 
     const updateRouteTemplate = @json(route('pendaftaran.update', ['pendaftaran' => '__ID__']));
 
     function pasangTombolEditTabel() {
         const table = isiTabel ? isiTabel.querySelector('table') : null;
-
         if (!table) return;
 
         const theadRow = table.querySelector('thead tr');
-
-        if (theadRow && !theadRow.querySelector('.th-aksi-edit')) {
-            const th = document.createElement('th');
-            th.className = 'th-aksi-edit';
-            th.textContent = 'Aksi';
-            theadRow.appendChild(th);
+        if (theadRow) {
+            const lastTh = theadRow.lastElementChild;
+            if (lastTh && !lastTh.dataset.mergedAksi) {
+                lastTh.setAttribute('colspan', '2');
+                lastTh.classList.add('text-center');
+                lastTh.dataset.mergedAksi = '1';
+            }
         }
 
         table.querySelectorAll('tbody tr').forEach(function(tr) {
-
             if (tr.querySelector('.btn-edit-admin')) return;
-
             const checkbox = tr.querySelector('.checkbox-utama');
-
             if (!checkbox) return;
 
             const cells = tr.querySelectorAll('td');
-
             const nikText = (cells[2]?.textContent || '').trim();
             const namaText = (cells[3]?.textContent || '').trim();
             const layananText = (cells[4]?.textContent || '').trim();
@@ -931,27 +926,23 @@
             const statusText = (cells[6]?.textContent || 'Menunggu').trim();
 
             const td = document.createElement('td');
+            td.className = 'text-center align-middle';
 
             const btn = document.createElement('button');
-
             btn.type = 'button';
             btn.className = 'btn btn-sm btn-warning rounded-3 btn-edit-admin';
-
             btn.dataset.action = updateRouteTemplate.replace('__ID__', checkbox.value);
             btn.dataset.nik = nikText === '-' ? '' : nikText;
             btn.dataset.namaKk = namaText === '-' ? '' : namaText;
             btn.dataset.layanan = layananText === '-' ? 'Pendataan Keluarga (PK)' : layananText;
             btn.dataset.alamat = alamatText === '-' ? '' : alamatText;
-
-            btn.dataset.status = ['Menunggu', 'Disetujui', 'Ditolak'].includes(statusText)
-                ? statusText
-                : 'Menunggu';
-
-            btn.innerHTML = '<i class="bi bi-pencil-square"></i> Edit';
+            btn.dataset.status = ['Menunggu', 'Disetujui', 'Ditolak'].includes(statusText) ? statusText : 'Menunggu';
+            btn.setAttribute('aria-label', 'Edit');
+            btn.setAttribute('title', 'Edit');
+            btn.innerHTML = '<i class="bi bi-pencil"></i>';
 
             td.appendChild(btn);
             tr.appendChild(td);
-
         });
     }
 
