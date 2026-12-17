@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -30,8 +31,25 @@
             display: flex;
         }
 
-        .invalid-row {
-            background-color: #fff1f1;
+        /* MODAL EDIT */
+        .modal {
+            z-index: 2000 !important;
+        }
+
+        .modal-backdrop {
+            z-index: 1990 !important;
+        }
+
+        .modal-dialog,
+        .modal-content {
+            pointer-events: auto !important;
+        }
+
+        .modal input,
+        .modal select,
+        .modal textarea,
+        .modal button {
+            pointer-events: auto !important;
         }
     </style>
 </head>
@@ -84,7 +102,7 @@
             </h4>
 
             <p class="subtitle mb-0">
-                Periksa dan validasi data sebelum dimasukkan ke data utama.
+                Periksa data sebelum dimasukkan ke data utama.
             </p>
         </div>
 
@@ -137,7 +155,7 @@
     {{-- STATISTIK --}}
     <div class="row g-3 mb-4">
 
-        <div class="col-md-4">
+        <div class="col-md-12">
             <div class="stat-card">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
@@ -149,40 +167,6 @@
 
                     <div class="stat-icon bg-primary-subtle text-primary">
                         <i class="bi bi-database"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="stat-label">Data Valid</div>
-                        <div class="stat-number text-success">
-                            {{ number_format($totalValid ?? 0) }}
-                        </div>
-                    </div>
-
-                    <div class="stat-icon bg-success-subtle text-success">
-                        <i class="bi bi-check-circle"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="stat-label">Data Bermasalah</div>
-                        <div class="stat-number text-danger">
-                            {{ number_format($totalBermasalah ?? 0) }}
-                        </div>
-                    </div>
-
-                    <div class="stat-icon bg-danger-subtle text-danger">
-                        <i class="bi bi-exclamation-triangle"></i>
                     </div>
                 </div>
             </div>
@@ -231,15 +215,6 @@
                         <option value="Menunggu" {{ request('status') == 'Menunggu' ? 'selected' : '' }}>Menunggu</option>
                         <option value="Disetujui" {{ request('status') == 'Disetujui' ? 'selected' : '' }}>Disetujui</option>
                         <option value="Ditolak" {{ request('status') == 'Ditolak' ? 'selected' : '' }}>Ditolak</option>
-                    </select>
-                </div>
-
-                <div class="col-lg-2 col-md-4">
-                    <label class="form-label small fw-semibold">Validasi</label>
-                    <select name="validasi" class="form-select auto-filter">
-                        <option value="">Semua Data</option>
-                        <option value="valid" {{ request('validasi') == 'valid' ? 'selected' : '' }}>Valid</option>
-                        <option value="bermasalah" {{ request('validasi') == 'bermasalah' ? 'selected' : '' }}>Bermasalah</option>
                     </select>
                 </div>
 
@@ -310,6 +285,7 @@
         </div>
 
         <div id="areaTabel">
+
             <div id="loaderTabel">
                 <div class="spinner-border text-primary" role="status">
                     <span class="visually-hidden">Memuat...</span>
@@ -329,7 +305,9 @@
                         <thead>
                             <tr>
                                 <th width="45">
-                                    <input type="checkbox" class="form-check-input" id="pilihSemua">
+                                    <input type="checkbox"
+                                           class="form-check-input"
+                                           id="pilihSemua">
                                 </th>
                                 <th>Nama File</th>
                                 <th>Tanggal</th>
@@ -338,8 +316,7 @@
                                 <th>Program</th>
                                 <th>Alamat</th>
                                 <th>Status</th>
-                                <th>Validasi</th>
-                                <th>Keterangan</th>
+                                <th>Aksi</th>
                             </tr>
                         </thead>
 
@@ -347,19 +324,13 @@
 
                         @forelse($dataImpor as $item)
 
-                            <tr class="{{ !$item->is_valid ? 'invalid-row' : '' }}">
+                            <tr>
 
                                 <td>
-                                    @if($item->is_valid)
-                                        <input type="checkbox"
-                                               class="form-check-input data-checkbox"
-                                               name="data_ids[]"
-                                               value="{{ $item->id }}">
-                                    @else
-                                        <input type="checkbox"
-                                               class="form-check-input"
-                                               disabled>
-                                    @endif
+                                    <input type="checkbox"
+                                           class="form-check-input data-checkbox"
+                                           name="data_ids[]"
+                                           value="{{ $item->id }}">
                                 </td>
 
                                 <td>
@@ -385,28 +356,26 @@
                                     @elseif($item->status == 'Ditolak')
                                         <span class="badge badge-ditolak">Ditolak</span>
                                     @else
-                                        <span class="badge bg-secondary">{{ $item->status ?? '-' }}</span>
-                                    @endif
-                                </td>
-
-                                <td>
-                                    @if($item->is_valid)
-                                        <span class="badge badge-valid">
-                                            <i class="bi bi-check-circle"></i> Valid
-                                        </span>
-                                    @else
-                                        <span class="badge badge-invalid">
-                                            <i class="bi bi-x-circle"></i> Bermasalah
+                                        <span class="badge bg-secondary">
+                                            {{ $item->status ?? '-' }}
                                         </span>
                                     @endif
                                 </td>
 
                                 <td>
-                                    @if($item->keterangan)
-                                        <span class="text-danger">{{ $item->keterangan }}</span>
-                                    @else
-                                        <span class="text-muted">-</span>
-                                    @endif
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-warning btn-edit-impor"
+                                        data-action="{{ route('data-impor.update', $item->id) }}"
+                                        data-tanggal="{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('Y-m-d') : '' }}"
+                                        data-nik="{{ $item->nik ?? '' }}"
+                                        data-nama-kk="{{ $item->nama_kepala_keluarga ?? '' }}"
+                                        data-layanan="{{ $item->jenis_layanan ?? '' }}"
+                                        data-alamat="{{ $item->alamat ?? '' }}"
+                                        data-status="{{ $item->status ?? 'Menunggu' }}"
+                                    >
+                                        <i class="bi bi-pencil-square"></i> Edit
+                                    </button>
                                 </td>
 
                             </tr>
@@ -414,7 +383,7 @@
                         @empty
 
                             <tr>
-                                <td colspan="10">
+                                <td colspan="9">
                                     <div class="empty-state">
                                         <i class="bi bi-inbox"></i>
                                         <h6 class="fw-bold">Data tidak ditemukan</h6>
@@ -432,6 +401,122 @@
                 </div>
 
             </form>
+        </div>
+
+        {{-- MODAL EDIT --}}
+        <div class="modal fade" id="modalEditImpor" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+
+                    <form id="formEditImpor" method="POST" action="">
+                        @csrf
+                        @method('PUT')
+
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold">
+                                Edit & Konfirmasi Data Impor
+                            </h5>
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Tutup">
+                            </button>
+                        </div>
+
+                        <div class="modal-body">
+
+                            <div class="mb-3">
+                                <label for="editTanggal" class="form-label small fw-semibold">
+                                    Tanggal
+                                </label>
+                                <input type="date"
+                                       name="tanggal"
+                                       id="editTanggal"
+                                       class="form-control"
+                                       required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editNik" class="form-label small fw-semibold">
+                                    NIK (16 Digit)
+                                </label>
+                                <input type="text"
+                                       name="nik"
+                                       id="editNik"
+                                       class="form-control"
+                                       maxlength="16"
+                                       minlength="16"
+                                       inputmode="numeric"
+                                       required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editNamaKk" class="form-label small fw-semibold">
+                                    Nama Kepala Keluarga
+                                </label>
+                                <input type="text"
+                                       name="nama_kepala_keluarga"
+                                       id="editNamaKk"
+                                       class="form-control"
+                                       required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editLayanan" class="form-label small fw-semibold">
+                                    Program / Jenis Layanan
+                                </label>
+                                <input type="text"
+                                       name="jenis_layanan"
+                                       id="editLayanan"
+                                       class="form-control"
+                                       required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editAlamat" class="form-label small fw-semibold">
+                                    Alamat
+                                </label>
+                                <textarea name="alamat"
+                                          id="editAlamat"
+                                          rows="2"
+                                          class="form-control"
+                                          required></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editStatus" class="form-label small fw-semibold">
+                                    Status
+                                </label>
+
+                                <select name="status"
+                                        id="editStatus"
+                                        class="form-select"
+                                        required>
+                                    <option value="Menunggu">Menunggu</option>
+                                    <option value="Disetujui">Disetujui</option>
+                                    <option value="Ditolak">Ditolak</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+                                Batal
+                            </button>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg"></i>
+                                Ya, Simpan Perubahan
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
         </div>
 
         {{-- FORM HAPUS --}}
@@ -465,27 +550,39 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ==========================================
     // PENCARIAN OTOMATIS
+    // ==========================================
+
     let searchTimer;
 
     const searchInput = document.getElementById('searchInput');
+    const filterForm = document.getElementById('filterForm');
 
     searchInput.addEventListener('input', function () {
         clearTimeout(searchTimer);
 
         searchTimer = setTimeout(function () {
-            document.getElementById('filterForm').submit();
+            filterForm.submit();
         }, 500);
     });
 
+    // ==========================================
     // FILTER OTOMATIS
+    // ==========================================
+
     document.querySelectorAll('.auto-filter').forEach(function (filter) {
         filter.addEventListener('change', function () {
-            document.getElementById('filterForm').submit();
+            filterForm.submit();
         });
     });
 
+    // ==========================================
     // CHECKBOX
+    // ==========================================
+
     const pilihSemua = document.getElementById('pilihSemua');
     const checkboxes = document.querySelectorAll('.data-checkbox');
 
@@ -504,7 +601,7 @@
         if (pilihSemua) {
             pilihSemua.checked =
                 checkboxes.length > 0 &&
-                document.querySelectorAll('.data-checkbox:checked').length === checkboxes.length;
+                jumlah === checkboxes.length;
 
             pilihSemua.indeterminate =
                 jumlah > 0 && jumlah < checkboxes.length;
@@ -525,22 +622,85 @@
         checkbox.addEventListener('change', updatePilihan);
     });
 
+    // ==========================================
+    // MODAL EDIT DATA IMPOR
+    // ==========================================
+
+    const modalEditEl = document.getElementById('modalEditImpor');
+
+    // Pindahkan modal langsung ke body
+    // agar tidak terpengaruh CSS elemen induk
+    document.body.appendChild(modalEditEl);
+
+    const modalEdit = new bootstrap.Modal(modalEditEl, {
+        backdrop: true,
+        keyboard: true,
+        focus: true
+    });
+
+    const formEditImpor = document.getElementById('formEditImpor');
+
+    const editTanggal = document.getElementById('editTanggal');
+    const editNik = document.getElementById('editNik');
+    const editNamaKk = document.getElementById('editNamaKk');
+    const editLayanan = document.getElementById('editLayanan');
+    const editAlamat = document.getElementById('editAlamat');
+    const editStatus = document.getElementById('editStatus');
+
+    document.addEventListener('click', function (e) {
+
+        const btn = e.target.closest('.btn-edit-impor');
+
+        if (!btn) return;
+
+        formEditImpor.action = btn.dataset.action;
+
+        editTanggal.value = btn.dataset.tanggal || '';
+        editNik.value = btn.dataset.nik || '';
+        editNamaKk.value = btn.dataset.namaKk || '';
+        editLayanan.value = btn.dataset.layanan || '';
+        editAlamat.value = btn.dataset.alamat || '';
+        editStatus.value = btn.dataset.status || 'Menunggu';
+
+        modalEdit.show();
+    });
+
+    // Bersihkan backdrop setelah modal ditutup
+    modalEditEl.addEventListener('hidden.bs.modal', function () {
+
+        document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+            backdrop.remove();
+        });
+
+        document.body.classList.remove('modal-open');
+        document.body.style.removeProperty('overflow');
+        document.body.style.removeProperty('padding-right');
+    });
+
+    // ==========================================
     // PINDAHKAN DATA
-    function konfirmasiPindah() {
+    // ==========================================
+
+    window.konfirmasiPindah = function () {
+
         const jumlah = document.querySelectorAll('.data-checkbox:checked').length;
 
         if (jumlah === 0) {
-            alert('Pilih data valid terlebih dahulu.');
+            alert('Pilih data terlebih dahulu.');
             return;
         }
 
         if (confirm('Pindahkan ' + jumlah + ' data terpilih ke Data Utama?')) {
             document.getElementById('formPindah').submit();
         }
-    }
+    };
 
+    // ==========================================
     // HAPUS DATA
-    function konfirmasiHapus() {
+    // ==========================================
+
+    window.konfirmasiHapus = function () {
+
         const terpilih = document.querySelectorAll('.data-checkbox:checked');
 
         if (terpilih.length === 0) {
@@ -556,6 +716,7 @@
         container.innerHTML = '';
 
         terpilih.forEach(function (checkbox) {
+
             const input = document.createElement('input');
 
             input.type = 'hidden';
@@ -566,9 +727,11 @@
         });
 
         document.getElementById('formHapus').submit();
-    }
+    };
 
     updatePilihan();
+
+});
 </script>
 
 </body>

@@ -658,8 +658,8 @@ public function deletePendaftaran(Request $request)
             abort(403);
         }
 
-        // QUERY DATA IMPOR
-        $query = DataImpor::query();
+        // Tampilkan hanya data yang lolos validasi.
+        $query = DataImpor::where('is_valid', true);
 
         // PENCARIAN
         if ($request->filled('search')) {
@@ -691,15 +691,6 @@ public function deletePendaftaran(Request $request)
             $query->where('status', $request->status);
         }
 
-        // FILTER VALIDASI
-        if ($request->filled('validasi')) {
-            if ($request->validasi === 'valid') {
-                $query->where('is_valid', true);
-            } elseif ($request->validasi === 'bermasalah') {
-                $query->where('is_valid', false);
-            }
-        }
-
         // PENGURUTAN TANGGAL
         $sortTanggal = in_array($request->sort_tanggal, ['asc', 'desc'])
             ? $request->sort_tanggal
@@ -718,19 +709,11 @@ public function deletePendaftaran(Request $request)
             ));
         }
 
-        // STATISTIK
-        $totalDataImpor = DataImpor::count();
+        $totalDataImpor = DataImpor::where('is_valid', true)->count();
 
-        $totalValid = DataImpor::where('is_valid', true)->count();
-
-        $totalBermasalah = DataImpor::where('is_valid', false)->count();
-
-        // TAMPILKAN HALAMAN UTAMA
         return view('data-impor', compact(
             'dataImpor',
-            'totalDataImpor',
-            'totalValid',
-            'totalBermasalah'
+            'totalDataImpor'
         ));
     }
 
@@ -754,26 +737,20 @@ public function deletePendaftaran(Request $request)
         $gagal = 0;
 
         DB::transaction(function () use ($request, &$berhasil, &$gagal) {
-
             $dataTerpilih = DataImpor::whereIn('id', $request->data_ids)
                 ->where('is_valid', true)
                 ->lockForUpdate()
                 ->get();
 
             foreach ($dataTerpilih as $item) {
-
-                // Periksa ulang agar NIK tidak masuk dua kali
+                // Jika NIK ternyata sudah ada, hapus dari tabel sementara.
                 if (Pendaftaran::where('nik', $item->nik)->exists()) {
-                    $item->update([
-                        'is_valid' => false,
-                        'keterangan' => 'NIK sudah ada di Data Utama.',
-                    ]);
-
+                    $item->delete();
                     $gagal++;
                     continue;
                 }
 
-                // Periksa ulang kelengkapan data
+                // Periksa ulang kelengkapan data sebelum dipindahkan.
                 if (
                     !preg_match('/^\d{16}$/', (string) $item->nik) ||
                     !$item->nama_kepala_keluarga ||
@@ -786,11 +763,8 @@ public function deletePendaftaran(Request $request)
                         'Ditolak',
                     ], true)
                 ) {
-                    $item->update([
-                        'is_valid' => false,
-                        'keterangan' => 'Data tidak memenuhi validasi Data Utama.',
-                    ]);
-
+                    // Data yang gagal tidak disimpan sebagai data bermasalah.
+                    $item->delete();
                     $gagal++;
                     continue;
                 }
@@ -805,7 +779,7 @@ public function deletePendaftaran(Request $request)
                     'created_at' => $item->tanggal,
                 ]);
 
-                // Hapus dari tabel sementara setelah berhasil dipindahkan
+                // Hapus dari tabel sementara setelah berhasil dipindahkan.
                 $item->delete();
 
                 $berhasil++;
@@ -852,69 +826,34 @@ public function deletePendaftaran(Request $request)
             abort(403);
         }
 
-        $validated = $request->validate([
-            'tanggal' => ['nullable', 'date'],
-            'nik' => ['nullable', 'string', 'max:30'],
-            'nama_kepala_keluarga' => ['nullable', 'string', 'max:255'],
-            'jenis_layanan' => ['nullable', 'string', 'max:255'],
-            'alamat' => ['nullable', 'string'],
-            'status' => ['required', 'in:Menunggu,Disetujui,Ditolak'],
-        ]);
-
         $data = DataImpor::findOrFail($id);
 
-        $nik = trim((string) ($validated['nik'] ?? ''));
-        $nama = trim((string) ($validated['nama_kepala_keluarga'] ?? ''));
-        $layanan = trim((string) ($validated['jenis_layanan'] ?? ''));
-        $alamat = trim((string) ($validated['alamat'] ?? ''));
-        $status = $validated['status'];
-        $tanggal = !empty($validated['tanggal'])
-            ? Carbon::parse($validated['tanggal'])
-            : $data->tanggal;
-
-        $masalah = [];
-
-        if (!preg_match('/^\d{16}$/', $nik)) {
-            $masalah[] = 'NIK harus terdiri dari 16 digit.';
-        }
-
-        if ($nama === '') {
-            $masalah[] = 'Nama kepala keluarga wajib diisi.';
-        }
-
-        if ($layanan === '') {
-            $masalah[] = 'Jenis layanan wajib diisi.';
-        }
-
-        if ($alamat === '') {
-            $masalah[] = 'Alamat wajib diisi.';
-        }
-
-        if (!$tanggal) {
-            $masalah[] = 'Tanggal tidak valid.';
-        }
-
-        if ($nik !== '' && DataImpor::where('id', '!=', $data->id)->where('nik', $nik)->exists()) {
-            $masalah[] = 'NIK duplikat di Data Impor.';
-        }
-
-        if ($nik !== '' && Pendaftaran::where('nik', $nik)->exists()) {
-            $masalah[] = 'NIK sudah ada di Data Utama.';
-        }
-
-        $isValid = count($masalah) === 0;
+        $validated = $request->validate([
+            'tanggal' => ['required', 'date'],
+            'nik' => [
+                'required',
+                'digits:16',
+                'unique:data_impors,nik,' . $data->id,
+                'unique:pendaftarans,nik',
+            ],
+            'nama_kepala_keluarga' => ['required', 'string', 'max:255'],
+            'jenis_layanan' => ['required', 'string', 'max:255'],
+            'alamat' => ['required', 'string'],
+            'status' => ['required', 'in:Menunggu,Disetujui,Ditolak'],
+        ], [
+            'nik.digits' => 'NIK harus terdiri dari 16 digit.',
+            'nik.unique' => 'NIK sudah digunakan pada data lain.',
+        ]);
 
         $data->update([
-            'tanggal' => $tanggal,
-            'nik' => $nik !== '' ? $nik : null,
-            'nama_kepala_keluarga' => $nama !== '' ? $nama : null,
-            'jenis_layanan' => $layanan !== '' ? $layanan : null,
-            'alamat' => $alamat !== '' ? $alamat : null,
-            'status' => $status,
-            'is_valid' => $isValid,
-            'keterangan' => $isValid
-                ? 'Data siap dipindahkan.'
-                : implode(' ', $masalah),
+            'tanggal' => Carbon::parse($validated['tanggal']),
+            'nik' => trim($validated['nik']),
+            'nama_kepala_keluarga' => trim($validated['nama_kepala_keluarga']),
+            'jenis_layanan' => trim($validated['jenis_layanan']),
+            'alamat' => trim($validated['alamat']),
+            'status' => $validated['status'],
+            'is_valid' => true,
+            'keterangan' => 'Data siap dipindahkan.',
         ]);
 
         return redirect()
